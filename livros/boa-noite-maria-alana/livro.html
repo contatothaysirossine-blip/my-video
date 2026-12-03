@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Boa noite, Maria Alana!</title>
+<style>
+  @font-face { font-family: "Baloo"; font-weight: 600; src: url("../fonts/Baloo2-600.ttf"); }
+  @font-face { font-family: "Baloo"; font-weight: 800; src: url("../fonts/Baloo2-800.ttf"); }
+
+  /* A5 deitado = metade de uma folha A4 */
+  @page { size: 210mm 148mm; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Baloo", sans-serif; }
+
+  .page {
+    position: relative;
+    width: 210mm; height: 148mm;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+  }
+  .page img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: left center;
+  }
+  .text {
+    position: absolute;
+    top: 0; bottom: 0; right: 0;
+    width: 36%;
+    padding: 0 9mm 0 4mm;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    color: #b8325c;
+    font-weight: 600;
+    font-size: 17pt;
+    line-height: 1.3;
+  }
+  .text p + p { margin-top: 4mm; }
+  .text b { font-weight: 800; color: #9c2450; }
+  .som { color: #e0708f; font-weight: 800; }
+
+  /* capa */
+  .cover .text { width: 40%; }
+  .cover h1 {
+    font-weight: 800; font-size: 34pt; line-height: 1.05;
+    color: #b8325c;
+  }
+  .cover h1 span { display: block; font-size: 22pt; color: #9c2450; }
+  .cover .sub { margin-top: 5mm; font-size: 13pt; color: #c9577a; }
+  .estrelas { font-size: 14pt; color: #f2b84b; letter-spacing: 3mm; margin-bottom: 4mm; }
+  .fim { margin-top: 6mm; font-weight: 800; font-size: 22pt; color: #9c2450; }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <img src="img/p01.jpg" alt="">
+  <div class="text">
+    <div class="estrelas">★ ☾ ★</div>
+    <h1><span>Boa noite,</span>Maria Alana!</h1>
+    <p class="sub">uma história para<br>a hora de dormir</p>
+  </div>
+</section>
+
+<section class="page">
+  <img src="img/p02.jpg" alt="">
+  <div class="text">
+    <p>O sol foi dormir<br>atrás do morro.</p>
+    <p><b>Tchau, sol!</b><br>Até amanhã!</p>
+  </div>
+</section>
+
+<section class="page">
+  <img src="img/p03.jpg" alt="">
+  <div class="text">
+    <p><b>Hora do banho!</b></p>
+    <p>Bolhinhas,<br>bolhinhas…</p>
+    <p class="som">POF!<br>Estourou!</p>
+  </div>
+</section>
+
+<section class="page">
+  <img src="img/p04.jpg" alt="">
+  <div class="text">
+    <p>Pijama quentinho,<br>cor-de-rosa.</p>
+    <p>Cadê o pezinho?</p>
+    <p><b>Achou!</b></p>
+  </div>
+</section>
+
+<section class="page">
+  <img src="img/p05.jpg" alt="">
+  <div class="text">
+    <p>Escova pra cá,<br>escova pra lá.</p>
+    <p><b>Que dentinhos<br>brilhantes!</b></p>
+  </div>
+</section>
+
+<section class="page">
+  <img src="img/p06.jpg" alt="">
+  <div class="text">
+    <p><b>Boa noite,<br>gatinho!</b></p>
+    <p><span class="som">Miau…</span><br>boa noite,<br>Maria Alana.</p>
+  </div>
+</section>
+
+<section class="page">
+  <img src="img/p07.jpg" alt="">
+  <div class="text">
+    <p><b>Vem, ursinho!</b></p>
+    <p>Você dorme aqui,<br>bem juntinho<br>de mim.</p>
+  </div>
+</section>
+
+<section class="page">
+  <img src="img/p08.jpg" alt="">
+  <div class="text">
+    <p>Mamãe conta<br>uma história…</p>
+    <p>e os olhinhos vão<br>fechando<br>devagarinho.</p>
+  </div>
+</section>
+
+<section class="page">
+  <img src="img/p09.jpg" alt="">
+  <div class="text">
+    <p><b>Boa noite, lua!</b></p>
+    <p><b>Boa noite,<br>estrelinhas!</b></p>
+    <p>Brilhem bem bonito<br>lá no céu.</p>
+  </div>
+</section>
+
+<section class="page">
+  <img src="img/p10.jpg" alt="">
+  <div class="text">
+    <p class="som">Shhh…</p>
+    <p>Maria Alana<br>dormiu.</p>
+    <p>Sonhe com<br>os anjinhos.</p>
+    <p class="fim">Fim ♡</p>
+  </div>
+</section>
+
+</body>
+</html>
