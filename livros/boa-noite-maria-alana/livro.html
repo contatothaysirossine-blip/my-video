@@ -6,7 +6,6 @@
 <style>
   @font-face { font-family: "Mao"; src: url("../fonts/PatrickHand.ttf"); }
   @font-face { font-family: "Baloo"; font-weight: 800; src: url("../fonts/Baloo2-800.ttf"); }
-  @font-face { font-family: "Baloo"; font-weight: 600; src: url("../fonts/Baloo2-600.ttf"); }
 
   /* A5 deitado = metade de uma folha A4 */
   @page { size: 210mm 148mm; margin: 0; }
@@ -21,29 +20,30 @@
     break-after: page;
   }
 
-  /* página com cena inteira */
-  .cena img {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%;
+  /* ---------- PÁGINA DUPLA (opção A) ----------
+     A cena é uma imagem de 262mm de largura que começa na página da esquerda
+     e "invade" a página da direita com uma curva. A mesma imagem é usada nas
+     duas páginas: na da direita ela é deslocada 210mm para a esquerda. */
+  .cena {
+    position: absolute; top: 0; height: 148mm; width: 262mm;
     object-fit: cover;
+    clip-path: ellipse(245mm 185mm at 0 50%);
   }
+  .esq .cena { left: 0; }
+  .dir .cena { left: -210mm; }
 
-  /* página branca com texto + vinheta */
-  .txt p {
-    position: absolute;
-    font-size: 17.5pt;
-    line-height: 1.32;
+  /* área de texto da página da direita (depois da curva) */
+  .conteudo {
+    position: absolute; top: 10mm; bottom: 10mm; left: 43mm; right: 8mm;
+    display: flex; align-items: center; gap: 6mm;
   }
-  .txt .fala { display: block; margin-top: 1.5mm; }
-  .txt .vin {
-    position: absolute;
-    mix-blend-mode: multiply;   /* some o fundo branco da vinheta */
-  }
-  .num {
-    position: absolute; bottom: 6mm;
-    font-size: 11pt; color: #9a9a9a;
-  }
-  .num.d { right: 10mm; }
+  .conteudo.inv { flex-direction: row-reverse; }
+  .textos { flex: 1; display: flex; flex-direction: column; gap: 6mm; }
+  .textos p { font-size: 22.5pt; line-height: 1.28; }
+  .textos .fala { display: block; }
+  .vin { flex: none; width: 82mm; max-height: 125mm; object-fit: contain; mix-blend-mode: multiply; }
+  .num { position: absolute; bottom: 5mm; right: 9mm; font-size: 11pt; color: #9a9a9a; }
+  .fim { color: #c2416e; }
 
   /* ---------- CAPA ---------- */
   .capa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 70%; }
@@ -51,38 +51,36 @@
     position: absolute; top: 9mm; left: 0; right: 0;
     text-align: center;
     font-family: "Baloo"; font-weight: 800;
-    color: #fff;
-    line-height: 0.95;
+    color: #fff; line-height: 0.95;
     text-shadow: 0 1.2mm 0 rgba(0,0,0,.18);
   }
   .capa .titulo .a { display: block; font-size: 26pt; }
   .capa .titulo .b { display: block; font-size: 44pt; color: #ff9cc0; }
   .capa .sub {
     position: absolute; top: 31mm; left: 0; right: 0;
-    text-align: center;
-    font-family: "Mao"; font-size: 14pt; color: #fff;
+    text-align: center; font-size: 14pt; color: #fff;
   }
 
   /* ---------- CONTRACAPA ---------- */
   .contra { background: #fbe1ea; }
-  .contra .vin {
-    position: absolute; left: 14mm; top: 50%;
-    width: 72mm; height: 72mm; transform: translateY(-50%);
+  .contra .circ {
+    position: absolute; left: 12mm; top: 50%;
+    width: 80mm; height: 80mm; transform: translateY(-50%);
     border-radius: 50%; background: #fff;
     display: flex; align-items: center; justify-content: center;
     overflow: hidden;
   }
-  .contra .vin img { width: 92%; }
+  .contra .circ img { height: 70mm; }
   .contra .bloco {
-    position: absolute; right: 14mm; top: 50%; transform: translateY(-50%);
-    width: 96mm;
+    position: absolute; right: 12mm; top: 50%; transform: translateY(-50%);
+    width: 98mm;
   }
-  .contra h2 { font-family: "Baloo"; font-weight: 800; font-size: 19pt; color: #c2416e; line-height: 1.05; margin-bottom: 4mm; }
-  .contra .resumo { font-size: 15pt; line-height: 1.35; }
+  .contra h2 { font-family: "Baloo"; font-weight: 800; font-size: 21pt; color: #c2416e; line-height: 1.05; margin-bottom: 4mm; }
+  .contra .resumo { font-size: 16pt; line-height: 1.35; }
   .contra .dedic {
-    margin-top: 7mm; padding-top: 4mm;
+    margin-top: 6mm; padding-top: 4mm;
     border-top: 0.5mm dashed #e88aab;
-    font-size: 14pt; color: #c2416e;
+    font-size: 15pt; color: #c2416e;
   }
   .estrelinhas { position: absolute; color: #f2b84b; font-size: 12pt; }
 </style>
@@ -97,63 +95,91 @@
 </section>
 
 <!-- 2-3 -->
-<section class="page cena"><img src="img/cena1.jpg" alt=""></section>
-<section class="page txt">
-  <p style="top:13mm; left:14mm; width:100mm;">O dia foi cheio de brincadeiras.<br>Maria Alana correu, pulou e riu muito no parque.</p>
-  <img class="vin" src="img/vin1.jpg" style="top:4mm; right:4mm; width:84mm;" alt="">
-  <p style="top:60mm; left:14mm; width:100mm;">Até que o céu ficou laranjinha e o sol foi se escondendo, devagarinho, atrás do morro.</p>
-  <p style="bottom:14mm; right:16mm; width:110mm; text-align:right;">— Tchau, sol! Até amanhã!<br>disse Maria Alana, dando tchauzinho.</p>
-  <span class="num d">3</span>
+<section class="page esq"><img class="cena" src="img/cena1.jpg" alt=""></section>
+<section class="page dir">
+  <img class="cena" src="img/cena1.jpg" alt="">
+  <div class="conteudo">
+    <div class="textos">
+      <p>O dia foi cheio de brincadeiras. Maria Alana correu, pulou e riu muito no parque.</p>
+      <p>Até que o céu ficou laranjinha e o sol foi se escondendo atrás do morro.</p>
+      <p>— Tchau, sol! Até amanhã!</p>
+    </div>
+    <img class="vin" src="img/vin1c.jpg" alt="">
+  </div>
+  <span class="num">3</span>
 </section>
 
 <!-- 4-5 -->
-<section class="page cena"><img src="img/cena2.jpg" alt=""></section>
-<section class="page txt">
-  <p style="top:13mm; left:14mm; width:108mm;">Em casa, era hora do banho!<br>Bolhinhas de sabão voavam pra todo lado…<br><b style="font-weight:normal">POF! POF!</b> Estourou!</p>
-  <img class="vin" src="img/vin2.jpg" style="bottom:2mm; left:4mm; width:86mm;" alt="">
-  <p style="top:64mm; right:14mm; width:100mm;">Depois veio o pijama cor-de-rosa, quentinho e macio.<br>Cadê o pezinho?<span class="fala">Achou!</span></p>
-  <span class="num d">5</span>
+<section class="page esq"><img class="cena" src="img/cena2.jpg" alt=""></section>
+<section class="page dir">
+  <img class="cena" src="img/cena2.jpg" alt="">
+  <div class="conteudo inv">
+    <div class="textos">
+      <p>Hora do banho! Bolhinhas de sabão voavam pra todo lado… POF! POF!</p>
+      <p>Depois veio o pijama cor-de-rosa, quentinho e macio.</p>
+      <p>Cadê o pezinho? Achou!</p>
+    </div>
+    <img class="vin" src="img/vin2c.jpg" alt="" style="width:66mm">
+  </div>
+  <span class="num">5</span>
 </section>
 
 <!-- 6-7 -->
-<section class="page cena"><img src="img/cena3.jpg" alt=""></section>
-<section class="page txt">
-  <p style="top:13mm; left:14mm; width:110mm;">Escova pra cá, escova pra lá.<br>Os dentinhos ficaram limpinhos e brilhantes!</p>
-  <img class="vin" src="img/vin3.jpg" style="top:28mm; right:4mm; width:88mm;" alt="">
-  <p style="top:52mm; left:14mm; width:100mm;">No cantinho do quarto, o gatinho já estava enroladinho na caminha.</p>
-  <p style="bottom:14mm; left:14mm; width:110mm;">— Boa noite, gatinho!<span class="fala">— Miau… boa noite, Maria Alana.</span></p>
-  <span class="num d">7</span>
+<section class="page esq"><img class="cena" src="img/cena3.jpg" alt=""></section>
+<section class="page dir">
+  <img class="cena" src="img/cena3.jpg" alt="">
+  <div class="conteudo">
+    <div class="textos">
+      <p>Escova pra cá, escova pra lá. Que dentinhos brilhantes!</p>
+      <p>O gatinho já estava enroladinho na caminha.</p>
+      <p>— Boa noite, gatinho!<span class="fala">— Miau… boa noite, Maria&nbsp;Alana.</span></p>
+    </div>
+    <img class="vin" src="img/vin3c.jpg" alt="">
+  </div>
+  <span class="num">7</span>
 </section>
 
 <!-- 8-9 -->
-<section class="page cena"><img src="img/cena4.jpg" alt=""></section>
-<section class="page txt">
-  <p style="top:13mm; left:14mm; width:112mm;">Maria Alana pulou na cama com o ursinho.<span class="fala">— Vem, ursinho! Você dorme aqui, bem juntinho de mim.</span></p>
-  <img class="vin" src="img/vin4.jpg" style="top:2mm; right:4mm; width:78mm;" alt="">
-  <p style="bottom:14mm; right:16mm; width:130mm; text-align:right;">Mamãe sentou do ladinho e abriu um livro.<br>Contou uma história bem bonita…<br>e os olhinhos foram ficando pesados, pesados…</p>
-  <span class="num d">9</span>
+<section class="page esq"><img class="cena" src="img/cena4.jpg" alt=""></section>
+<section class="page dir">
+  <img class="cena" src="img/cena4.jpg" alt="">
+  <div class="conteudo inv">
+    <div class="textos">
+      <p>— Vem, ursinho! Você dorme aqui, bem juntinho de mim.</p>
+      <p>Mamãe abriu um livro e contou uma história bem bonita…</p>
+      <p>E os olhinhos foram ficando pesados, pesados…</p>
+    </div>
+    <img class="vin" src="img/vin4c.jpg" alt="">
+  </div>
+  <span class="num">9</span>
 </section>
 
 <!-- 10-11 -->
-<section class="page cena"><img src="img/cena5.jpg" alt=""></section>
-<section class="page txt">
-  <p style="top:13mm; left:14mm; width:100mm;">Antes de deitar, Maria Alana olhou pela janela.<span class="fala">— Boa noite, lua!<br>— Boa noite, estrelinhas!<br>Brilhem bem bonito lá no céu.</span></p>
-  <img class="vin" src="img/vin5.jpg" style="bottom:2mm; right:4mm; width:90mm;" alt="">
-  <p style="bottom:20mm; left:14mm; width:100mm;">Shhh…<br>Maria Alana dormiu.<br>Sonhe com os anjinhos, meu amor.</p>
-  <p style="bottom:7mm; left:14mm; font-size:13pt; color:#c2416e;">Fim ♡</p>
+<section class="page esq"><img class="cena" src="img/cena5.jpg" alt=""></section>
+<section class="page dir">
+  <img class="cena" src="img/cena5.jpg" alt="">
+  <div class="conteudo">
+    <div class="textos">
+      <p>— Boa noite, lua!<span class="fala">— Boa noite, estrelinhas!</span></p>
+      <p>Shhh… Maria Alana dormiu.</p>
+      <p>Sonhe com os anjinhos, meu amor.</p>
+      <p class="fim">Fim ♡</p>
+    </div>
+    <img class="vin" src="img/vin5c.jpg" alt="">
+  </div>
 </section>
 
 <!-- 12. CONTRACAPA -->
 <section class="page contra">
   <span class="estrelinhas" style="top:10mm; left:20mm;">★</span>
-  <span class="estrelinhas" style="top:20mm; left:78mm;">✦</span>
-  <span class="estrelinhas" style="bottom:12mm; left:60mm;">★</span>
+  <span class="estrelinhas" style="top:18mm; left:88mm;">✦</span>
+  <span class="estrelinhas" style="bottom:12mm; left:64mm;">★</span>
   <span class="estrelinhas" style="top:14mm; right:24mm;">✦</span>
-  <div class="vin"><img src="img/vin6.jpg" alt=""></div>
+  <div class="circ"><img src="img/vin6c.jpg" alt=""></div>
   <div class="bloco">
     <h2>Já é hora de dormir!</h2>
-    <p class="resumo">Banho de bolhinhas, pijama quentinho, dentinhos brilhando e uma história da mamãe.<br>Venha dar boa noite ao sol, ao gatinho, à lua e às estrelas junto com a Maria Alana.</p>
-    <p class="dedic">Para a Maria Alana,<br>com todo o amor da mamãe. ♡</p>
+    <p class="resumo">Banho de bolhinhas, pijama quentinho, dentinhos brilhando e uma história da mamãe.<br>Venha dar boa noite ao sol, ao gatinho, à lua e às estrelas junto com a Maria&nbsp;Alana.</p>
+    <p class="dedic">Para a Maria&nbsp;Alana,<br>com todo o amor da mamãe. ♡</p>
   </div>
 </section>
 
