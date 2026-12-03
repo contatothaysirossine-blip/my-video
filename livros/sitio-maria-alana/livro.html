@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>O Sítio da Maria Alana</title>
+<style>
+  @font-face { font-family: "Baloo"; font-weight: 600; src: url("../fonts/Baloo2-600.ttf"); }
+  @font-face { font-family: "Baloo"; font-weight: 800; src: url("../fonts/Baloo2-800.ttf"); }
+
+  /* A5 deitado = metade de uma folha A4 */
+  @page { size: 210mm 148mm; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Baloo", sans-serif; color: #222; }
+
+  .page {
+    position: relative;
+    width: 210mm; height: 148mm;
+    overflow: hidden;
+    background: #fff;
+    break-after: page;
+  }
+  .page > img.fundo {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+
+  /* ---------- NUVEM COM A LETRA (página da esquerda) ---------- */
+  .nuvem {
+    position: absolute; top: 7mm; right: 6mm;
+    width: 120mm; height: 134mm;
+  }
+  .nuvem svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .nuvem .letra {
+    position: absolute; inset: 13mm 8mm 12mm 8mm;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+    font-weight: 600; font-size: 21pt; line-height: 1.18;
+  }
+  .letra .estrofe + .estrofe { margin-top: 4mm; }
+  .letra .ia { color: #e0457b; }
+  .letra .bicho { color: #e0457b; font-weight: 800; }
+  .letra .som { color: #2f8fd8; font-weight: 800; }
+
+  /* ---------- NOME DO BICHO (página da direita) ---------- */
+  .nome {
+    position: absolute; top: 6mm; left: 0; right: 0;
+    text-align: center;
+    font-weight: 800; font-size: 54pt; line-height: 1;
+    color: #f0508a;
+    -webkit-text-stroke: 2.2mm #fff;
+    paint-order: stroke fill;
+    text-shadow: 0 1.2mm 1.5mm rgba(0,0,0,.18);
+  }
+
+  /* ---------- CAPA ---------- */
+  .capa .titulo {
+    position: absolute; top: 3mm; left: 0; right: 0;
+    text-align: center;
+    font-weight: 800; line-height: 0.9;
+    color: #f0508a;
+    -webkit-text-stroke: 2.4mm #fff;
+    paint-order: stroke fill;
+    text-shadow: 0 1.2mm 1.5mm rgba(0,0,0,.2);
+  }
+  .capa .titulo .a { display: block; font-size: 32pt; color: #2f8fd8; }
+  .capa .titulo .b { display: block; font-size: 62pt; }
+  .capa .sub {
+    display: inline-block; margin-top: 2mm;
+    font-size: 22pt; color: #3d9b35;
+    -webkit-text-stroke: 1.4mm #fff;
+  }
+
+  /* ---------- CONTRACAPA ---------- */
+  .contra { background: linear-gradient(#bfe3fb, #e6f5ff 70%); }
+  .contra .circ {
+    position: absolute; left: 12mm; top: 50%;
+    width: 86mm; height: 86mm; transform: translateY(-50%);
+    border-radius: 50%; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 1.5mm 4mm rgba(0,0,0,.08);
+  }
+  .contra .circ img { width: 84mm; }
+  .contra .bloco {
+    position: absolute; right: 12mm; top: 50%; transform: translateY(-50%);
+    width: 96mm;
+  }
+  .contra h2 {
+    font-weight: 800; font-size: 30pt; color: #f0508a; line-height: 1.05; margin-bottom: 4mm;
+    -webkit-text-stroke: 1.4mm #fff; paint-order: stroke fill;
+  }
+  .contra .resumo { font-weight: 600; font-size: 17pt; line-height: 1.3; }
+  .contra .dedic {
+    margin-top: 6mm; padding-top: 4mm;
+    border-top: 0.5mm dashed #f08ab0;
+    font-weight: 600; font-size: 17pt; color: #e0457b;
+  }
+  .grama {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 14mm;
+    background: #7cc35a;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- nuvem reaproveitável -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="sombra" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="1.2" stdDeviation="1.6" flood-color="#000" flood-opacity=".16"/>
+    </filter>
+    <g id="formaNuvem">
+      <ellipse cx="60" cy="67" rx="50" ry="56"/>
+      <circle cx="30" cy="22" r="18"/><circle cx="55" cy="14" r="18"/><circle cx="82" cy="20" r="18"/>
+      <circle cx="104" cy="42" r="16"/><circle cx="108" cy="70" r="15"/><circle cx="104" cy="98" r="16"/>
+      <circle cx="84" cy="120" r="16"/><circle cx="58" cy="124" r="16"/><circle cx="33" cy="118" r="16"/>
+      <circle cx="14" cy="94" r="15"/><circle cx="11" cy="66" r="15"/><circle cx="14" cy="40" r="15"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- 1. CAPA -->
+<section class="page capa">
+  <img class="fundo" src="img/capa.jpg" alt="" style="object-position:center 75%">
+  <div class="titulo">
+    <span class="a">O Sítio da</span>
+    <span class="b">Maria Alana</span>
+    <span class="sub">ia, ia, ô!</span>
+  </div>
+</section>
+
+<!-- 2-3 VACA -->
+<section class="page">
+  <img class="fundo" src="img/esq-vaca.jpg" alt="">
+  <div class="nuvem">
+    <svg viewBox="0 0 120 134"><use href="#formaNuvem" fill="#fff" filter="url(#sombra)"/></svg>
+    <div class="letra">
+      <p class="estrofe">A Maria Alana tem um sítio,<br><span class="ia">ia, ia, ô!</span><br>E no sítio tem uma <span class="bicho">vaca</span>,<br><span class="ia">ia, ia, ô!</span></p>
+      <p class="estrofe">É <span class="som">mu, mu, mu</span> pra cá,<br>é <span class="som">mu, mu, mu</span> pra lá,<br>é <span class="som">mu, mu, mu</span> pra todo lado,<br><span class="ia">ia, ia, ô!</span></p>
+    </div>
+  </div>
+</section>
+<section class="page">
+  <img class="fundo" src="img/dir-vaca.jpg" alt="">
+  <div class="nome">Vaquinha</div>
+</section>
+
+<!-- 4-5 PATO -->
+<section class="page">
+  <img class="fundo" src="img/esq-pato.jpg" alt="">
+  <div class="nuvem">
+    <svg viewBox="0 0 120 134"><use href="#formaNuvem" fill="#fff" filter="url(#sombra)"/></svg>
+    <div class="letra">
+      <p class="estrofe">A Maria Alana tem um sítio,<br><span class="ia">ia, ia, ô!</span><br>E no sítio tem um <span class="bicho">pato</span>,<br><span class="ia">ia, ia, ô!</span></p>
+      <p class="estrofe">É <span class="som">quá, quá, quá</span> pra cá,<br>é <span class="som">quá, quá, quá</span> pra lá,<br>é <span class="som">quá, quá, quá</span> pra todo lado,<br><span class="ia">ia, ia, ô!</span></p>
+    </div>
+  </div>
+</section>
+<section class="page">
+  <img class="fundo" src="img/dir-pato.jpg" alt="">
+  <div class="nome">Patinho</div>
+</section>
+
+<!-- 6-7 PORQUINHO -->
+<section class="page">
+  <img class="fundo" src="img/esq-porco.jpg" alt="">
+  <div class="nuvem">
+    <svg viewBox="0 0 120 134"><use href="#formaNuvem" fill="#fff" filter="url(#sombra)"/></svg>
+    <div class="letra">
+      <p class="estrofe">A Maria Alana tem um sítio,<br><span class="ia">ia, ia, ô!</span><br>E no sítio tem um <span class="bicho">porquinho</span>,<br><span class="ia">ia, ia, ô!</span></p>
+      <p class="estrofe">É <span class="som">oinc, oinc</span> pra cá,<br>é <span class="som">oinc, oinc</span> pra lá,<br>é <span class="som">oinc, oinc</span> pra todo lado,<br><span class="ia">ia, ia, ô!</span></p>
+    </div>
+  </div>
+</section>
+<section class="page">
+  <img class="fundo" src="img/dir-porco.jpg" alt="">
+  <div class="nome">Porquinho</div>
+</section>
+
+<!-- 8-9 OVELHA -->
+<section class="page">
+  <img class="fundo" src="img/esq-ovelha.jpg" alt="">
+  <div class="nuvem">
+    <svg viewBox="0 0 120 134"><use href="#formaNuvem" fill="#fff" filter="url(#sombra)"/></svg>
+    <div class="letra">
+      <p class="estrofe">A Maria Alana tem um sítio,<br><span class="ia">ia, ia, ô!</span><br>E no sítio tem uma <span class="bicho">ovelha</span>,<br><span class="ia">ia, ia, ô!</span></p>
+      <p class="estrofe">É <span class="som">bé, bé, bé</span> pra cá,<br>é <span class="som">bé, bé, bé</span> pra lá,<br>é <span class="som">bé, bé, bé</span> pra todo lado,<br><span class="ia">ia, ia, ô!</span></p>
+    </div>
+  </div>
+</section>
+<section class="page">
+  <img class="fundo" src="img/dir-ovelha.jpg" alt="">
+  <div class="nome">Ovelhinha</div>
+</section>
+
+<!-- 10. CONTRACAPA -->
+<section class="page contra">
+  <div class="grama"></div>
+  <div class="circ"><img src="img/contra.png" alt=""></div>
+  <div class="bloco">
+    <h2>Vamos cantar junto?</h2>
+    <p class="resumo">No sítio da Maria Alana tem vaquinha, patinho, porquinho e ovelhinha.<br>Cada um faz um barulhinho diferente: mu, quá, oinc e bé!<br>Ia, ia, ô!</p>
+    <p class="dedic">Para a Maria Alana,<br>com todo o amor da mamãe. ♡</p>
+  </div>
+</section>
+
+</body>
+</html>
