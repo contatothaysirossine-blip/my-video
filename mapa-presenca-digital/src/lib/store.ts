@@ -21,12 +21,16 @@ import {
   updateDoc,
 } from 'firebase/firestore'
 
+import { runtimeConfig } from './config'
+
 const env = import.meta.env
+const rc = runtimeConfig.firebase ?? {}
+// O public/config.js (editável depois do build) tem prioridade sobre o .env.
 const firebaseConfig = {
-  apiKey: env.VITE_FIREBASE_API_KEY as string | undefined,
-  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined,
-  projectId: env.VITE_FIREBASE_PROJECT_ID as string | undefined,
-  appId: env.VITE_FIREBASE_APP_ID as string | undefined,
+  apiKey: rc.apiKey || (env.VITE_FIREBASE_API_KEY as string | undefined),
+  authDomain: rc.authDomain || (env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined),
+  projectId: rc.projectId || (env.VITE_FIREBASE_PROJECT_ID as string | undefined),
+  appId: rc.appId || (env.VITE_FIREBASE_APP_ID as string | undefined),
 }
 
 const configured = !!(firebaseConfig.apiKey && firebaseConfig.projectId)

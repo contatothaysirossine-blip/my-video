@@ -1,5 +1,6 @@
 // Os SDKs de IA são carregados só quando a cliente usa a IA (o app abre mais rápido).
 import { auth } from './store'
+import { runtimeConfig } from './config'
 import type { Pillar, Profile } from './types'
 
 export type Provider = 'claude' | 'openai'
@@ -16,15 +17,15 @@ export const PROVIDERS: Record<Provider, { label: string; company: string; defau
     label: 'ChatGPT',
     company: 'OpenAI',
     // Confira o nome do modelo atual em platform.openai.com/docs/models; dá para trocar na aba Conectores.
-    defaultModel: (import.meta.env.VITE_OPENAI_MODEL as string) || 'gpt-6.2-sol',
+    defaultModel: runtimeConfig.openaiModel || (import.meta.env.VITE_OPENAI_MODEL as string) || 'gpt-6.2-sol',
     keyUrl: 'https://platform.openai.com/api-keys',
     keyHint: 'sk-…',
   },
 }
 
-/** IA oferecida pela Unique (Cloud Function com as chaves da Unique). Ex.: "/api/ai" */
-const PROXY_URL = (import.meta.env.VITE_AI_PROXY_URL as string) || ''
-const PROXY_PROVIDERS = ((import.meta.env.VITE_AI_PROXY_PROVIDERS as string) || 'claude,openai').split(',').map((s) => s.trim())
+/** IA oferecida pela Unique (função da Netlify com as chaves da Unique). Ex.: "/api/ai" */
+const PROXY_URL = runtimeConfig.aiProxyUrl ?? ((import.meta.env.VITE_AI_PROXY_URL as string) || '')
+const PROXY_PROVIDERS = (runtimeConfig.aiProxyProviders || (import.meta.env.VITE_AI_PROXY_PROVIDERS as string) || 'claude,openai').split(',').map((s) => s.trim())
 
 export type ConnectorSettings = {
   keys: Partial<Record<Provider, string>>
@@ -86,7 +87,7 @@ export async function generate(
   if (kind === 'none') throw new AIError(`Conecte o ${PROVIDERS[provider].label} na aba Conectores.`)
   const model = settings.models[provider] || PROVIDERS[provider].defaultModel
 
-  if (kind === 'unique') return viaProxy(provider, system, prompt)
+  if (kind === 'unique') return viaProxy(provider, system, prompt, onText)
   const apiKey = settings.keys[provider]!
   return provider === 'claude' ? viaClaude(apiKey, model, system, prompt, onText) : viaOpenAI(apiKey, model, system, prompt, onText)
 }
@@ -146,7 +147,7 @@ async function viaOpenAI(apiKey: string, model: string, system: string, prompt: 
   }
 }
 
-async function viaProxy(provider: Provider, system: string, prompt: string) {
+async function viaProxy(provider: Provider, system: string, prompt: string, onText?: (t: string) => void) {
   const token = await auth.idToken()
   let res: Response
   try {
@@ -158,9 +159,29 @@ async function viaProxy(provider: Provider, system: string, prompt: string) {
   } catch {
     throw new AIError('Sem conexão com a IA. Verifique a internet.')
   }
-  const body = (await res.json().catch(() => ({}))) as { text?: string; error?: string }
-  if (!res.ok || !body.text) throw new AIError(body.error || 'A IA não respondeu. Tente novamente.')
-  return body.text
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string }
+    throw new AIError(body.error || (res.status === 404 ? 'A IA da Unique não está publicada neste site.' : 'A IA não respondeu. Tente novamente.'))
+  }
+  // A resposta chega aos poucos (texto puro); um erro no meio vem depois do marcador.
+  const ERR = '\u0000ERRO:'
+  let text = ''
+  if (res.body) {
+    const reader = res.body.getReader()
+    const dec = new TextDecoder()
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      text += dec.decode(value, { stream: true })
+      const cut = text.indexOf(ERR)
+      onText?.(cut >= 0 ? text.slice(0, cut) : text)
+    }
+    text += dec.decode()
+  } else text = await res.text()
+  const cut = text.indexOf(ERR)
+  if (cut >= 0) throw new AIError(text.slice(cut + ERR.length) || 'A IA parou no meio. Tente novamente.')
+  if (!text.trim()) throw new AIError('A IA não respondeu. Tente novamente.')
+  return text
 }
 
 /** Extrai JSON da resposta (a IA às vezes envolve em ```json). */
