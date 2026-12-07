@@ -1,7 +1,7 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import type { Tab } from '../App'
 import { useCollection, useData, useProfile, useSingleton } from '../lib/data'
-import { HOME_SECTIONS, type HomeLayout, type HomeSectionId, type Idea, type Pillar, type Post, type Reminder, type Script } from '../lib/types'
+import { HOME_SECTIONS, type Copy, type HomeLayout, type HomeSectionId, type Idea, type Pillar, type Post, type Reminder, type Script } from '../lib/types'
 import { addDays, fmtLong, greeting, MONTHS, startOfWeek, toISO, todayISO, WEEKDAY_IDS } from '../lib/utils'
 import { Chip, Icon, Modal, PillarTag, toast } from '../components/ui'
 import { Delta, fmtNum, monthKey as toMonthKey, useMetrics } from './Metrics'
@@ -101,8 +101,13 @@ export default function Dashboard({ go }: { go: (t: Tab) => void }) {
   const upcomingSection = (
     <section className="card">
       <div className="section-head">
-        <h2>Próximas postagens</h2>
-        <span className="muted small">7 dias</span>
+        <div>
+          <h2>Próximas postagens</h2>
+          <p className="muted small">{upcoming.length ? 'Próximos 7 dias' : 'Tudo em dia'}</p>
+        </div>
+        <button className="btn btn-ghost btn-sm" onClick={() => go('planejamento')}>
+          Ver todas <Icon name="arrow" size={14} />
+        </button>
       </div>
       {upcoming.length ? (
         <ul className="upcoming">
@@ -199,7 +204,8 @@ export default function Dashboard({ go }: { go: (t: Tab) => void }) {
   const layout = useSingleton<HomeLayout>('home')
   const [customizing, setCustomizing] = useState(false)
   const order = normalizeOrder(layout.item?.order)
-  const hidden = layout.item?.hidden ?? []
+  const hidden = layout.item?.hidden ?? DEFAULT_HIDDEN
+  const copies = useCollection<Copy>('copies').items
 
   /* ---- Resumo da semana em frases (como um assistente contando as novidades) ---- */
   const late = posts.filter((p) => p.date && p.date < today && p.status !== 'publicado')
@@ -287,6 +293,21 @@ export default function Dashboard({ go }: { go: (t: Tab) => void }) {
 
   const sections: Record<HomeSectionId, { full?: boolean; node: ReactNode }> = {
     capa: { full: true, node: <Cover /> },
+    hoje: {
+      full: true,
+      node: (
+        <section className="today">
+          <Clock />
+          <div className="today-cards">
+            <TodayCard icon="calendar" title="Planejamento" text={`${remaining.length} na semana`} onClick={() => go('planejamento')} />
+            <TodayCard icon="bell" title="Lembretes" text={pendingReminders.length ? `${pendingReminders.length} para hoje` : 'tudo em dia'} onClick={() => go('lembretes')} />
+            <TodayCard icon="film" title="Roteiros" text={`${scriptsInProgress} em andamento`} onClick={() => go('roteiros')} />
+            <TodayCard icon="bulb" title="Ideias" text={`${freshIdeas} no banco`} onClick={() => go('ideias')} wide />
+            <TodayCard icon="pen" title="Copys" text={`${copies.length} ${copies.length === 1 ? 'copy' : 'copys'}`} onClick={() => go('copys')} wide />
+          </div>
+        </section>
+      ),
+    },
     resumo: {
       full: true,
       node: (
@@ -363,13 +384,21 @@ export default function Dashboard({ go }: { go: (t: Tab) => void }) {
 
   return (
     <div className="page dashboard">
+      {!hidden.includes('capa') && <div className="dash-cover">{sections.capa.node}</div>}
       <header className="hello">
         <div>
-          <p className="kicker">{fmtLong(now)}</p>
+          <p className="kicker">Seu espaço de conteúdo</p>
           <h1 className="hello-title">
             {greeting()}, <em>{user.name.split(' ')[0]}</em>.
           </h1>
-          <p className="lead">{todayPlan ? <>Hoje é dia de: <strong>{todayPlan}</strong></> : 'Seu mapa de conteúdo, tudo em um só lugar.'}</p>
+          <p className="lead hello-date">
+            {fmtLong(now).replace(/^./, (c) => c.toUpperCase())}
+            {todayPlan && (
+              <>
+                {' '}· Hoje é dia de: <strong>{todayPlan}</strong>
+              </>
+            )}
+          </p>
         </div>
         <div className="hello-actions">
           <button className="btn btn-ghost btn-sm" onClick={() => setCustomizing(true)}>
@@ -409,7 +438,7 @@ export default function Dashboard({ go }: { go: (t: Tab) => void }) {
 
       <div className="dash-flow">
         {order
-          .filter((id) => !hidden.includes(id))
+          .filter((id) => id !== 'capa' && !hidden.includes(id))
           .map((id) => (
             <div key={id} className={sections[id].full ? 'span-all' : ''}>
               {sections[id].node}
@@ -431,6 +460,44 @@ export default function Dashboard({ go }: { go: (t: Tab) => void }) {
 }
 
 const DEFAULT_ORDER = HOME_SECTIONS.map((s) => s.id) as HomeSectionId[]
+/** Os atalhos repetem os cartões do dia: começam desligados (a cliente pode ligar). */
+const DEFAULT_HIDDEN: HomeSectionId[] = ['atalhos']
+
+/** Relógio grande no horário de Brasília. */
+function Clock() {
+  const fmt = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })
+  const [time, setTime] = useState(fmt)
+  useEffect(() => {
+    const t = setInterval(() => setTime(fmt()), 10_000)
+    return () => clearInterval(t)
+  }, [])
+  const [h, m] = time.split(':')
+  return (
+    <div className="card clock" aria-label={`Agora são ${time} no horário de Brasília`}>
+      <strong>
+        {h}
+        <i>:</i>
+        {m}
+      </strong>
+      <span>Horário de Brasília</span>
+    </div>
+  )
+}
+
+function TodayCard({ icon, title, text, onClick, wide }: { icon: string; title: string; text: string; onClick: () => void; wide?: boolean }) {
+  return (
+    <button className={`card today-card ${wide ? 'wide' : ''}`} onClick={onClick}>
+      <span className="today-icon">
+        <Icon name={icon} size={19} />
+      </span>
+      <span className="today-text">
+        <strong>{title}</strong>
+        <small>{text}</small>
+      </span>
+      <Icon name="arrow" size={18} />
+    </button>
+  )
+}
 /** Mantém a ordem salva e acrescenta seções novas que surgirem em versões futuras. */
 const normalizeOrder = (saved?: HomeSectionId[]) => {
   const known = (saved ?? []).filter((id) => DEFAULT_ORDER.includes(id))
@@ -479,7 +546,7 @@ function HomeCustomizer({
             className="btn btn-ghost"
             onClick={() => {
               setOrder(DEFAULT_ORDER)
-              setHidden([])
+              setHidden(DEFAULT_HIDDEN)
             }}
           >
             Voltar ao padrão

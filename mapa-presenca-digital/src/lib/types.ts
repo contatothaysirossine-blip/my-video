@@ -163,6 +163,7 @@ export type Metric = Base & {
 
 export const HOME_SECTIONS = [
   { id: 'capa', label: 'Capa' },
+  { id: 'hoje', label: 'Relógio e cartões do dia' },
   { id: 'resumo', label: 'Resumo da semana' },
   { id: 'atalhos', label: 'Atalhos' },
   { id: 'semana', label: 'Sua semana' },

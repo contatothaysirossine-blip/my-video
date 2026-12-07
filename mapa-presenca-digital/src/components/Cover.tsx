@@ -14,14 +14,16 @@ export const GRADIENTS: { id: string; label: string; css: string }[] = [
 ]
 
 const DARK_TEXT = new Set(['manteiga', 'papel'])
+export const DEFAULT_COVER_IMAGE = '/capa-mapa.jpg'
 
 export const defaultCover = (name: string): Partial<CoverT> => ({
-  image: '',
+  // Capa padrão: a foto com o título "Mapa de presença digital" já aplicado na imagem.
+  image: DEFAULT_COVER_IMAGE,
   gradient: 'tema',
   posY: 50,
-  overlay: 35,
-  title: `Mapa de Presença Digital`,
-  subtitle: `de ${name.split(' ')[0]}`,
+  overlay: 0,
+  title: '',
+  subtitle: '',
   handle: '',
   photo: '',
 })
@@ -40,7 +42,7 @@ export function CoverView({ cover, onEdit, compact }: { cover: Partial<CoverT>; 
         {cover.photo && <img className="cover-photo" src={cover.photo} alt="" />}
         <div className="cover-text">
           {cover.handle && <span className="cover-handle">{cover.handle.startsWith('@') ? cover.handle : `@${cover.handle}`}</span>}
-          <h2 className="cover-title">{cover.title || 'Mapa de Presença Digital'}</h2>
+          {(cover.title || !cover.image) && <h2 className="cover-title">{cover.title || 'Mapa de Presença Digital'}</h2>}
           {cover.subtitle && <p className="cover-sub">{cover.subtitle}</p>}
         </div>
       </div>
@@ -131,8 +133,16 @@ function CoverModal({ cover, onClose, onSave }: { cover: Partial<CoverT>; onClos
       {tab === 'fundo' ? (
         <div className="form-grid mt">
           <div className="field-full">
-            <span className="field-label">Gradientes (acompanham as cores que você escolher)</span>
+            <span className="field-label">Capa do Mapa ou gradientes (acompanham as cores que você escolher)</span>
             <div className="gradient-grid">
+              <button
+                type="button"
+                className={`gradient-opt ${form.image === DEFAULT_COVER_IMAGE ? 'on' : ''}`}
+                style={{ backgroundImage: `url(${DEFAULT_COVER_IMAGE})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+                onClick={() => set({ image: DEFAULT_COVER_IMAGE, overlay: 0, title: '' })}
+              >
+                <span>Capa do Mapa</span>
+              </button>
               {GRADIENTS.map((g) => (
                 <button
                   key={g.id}

@@ -19,6 +19,9 @@ import Metrics from './pages/Metrics'
 import { useCollection } from './lib/data'
 import type { Idea, Post, Reminder, Script } from './lib/types'
 import { todayISO } from './lib/utils'
+import { PostModal, emptyPost } from './pages/Planner'
+import type { Cover as CoverT } from './lib/types'
+import { useSingleton } from './lib/data'
 
 export type Tab =
   | 'painel'
@@ -71,6 +74,16 @@ const GROUPS: { title: string; items: NavDef[] }[] = [
   },
 ]
 const ALL = GROUPS.flatMap((g) => g.items)
+
+/** Atalhos para as ferramentas que a cliente usa no dia a dia (abrem em nova aba). */
+const ACCESS: { label: string; url: string; color: string; glyph: string }[] = [
+  { label: 'Notion', url: 'https://www.notion.so', color: '#FFFFFF', glyph: 'N' },
+  { label: 'Claude', url: 'https://claude.ai', color: '#D97757', glyph: '✳' },
+  { label: 'WhatsApp', url: 'https://web.whatsapp.com', color: '#25D366', glyph: 'W' },
+  { label: 'Instagram', url: 'https://www.instagram.com', color: 'linear-gradient(45deg,#F9CE34,#EE2A7B,#6228D7)', glyph: 'IG' },
+  { label: 'ChatGPT', url: 'https://chatgpt.com', color: '#FFFFFF', glyph: 'AI' },
+  { label: 'Canva', url: 'https://www.canva.com', color: 'linear-gradient(135deg,#00C4CC,#7D2AE8)', glyph: 'C' },
+]
 /** Barra do celular: 4 atalhos + a IA no centro; o resto fica em "Menu". */
 const MOBILE: (NavDef & { short: string })[] = [
   { id: 'painel', label: 'Painel', short: 'Início', icon: 'home' },
@@ -148,6 +161,18 @@ function Shell({ user }: { user: User }) {
 
   const counts = useNavCounts()
   const [menu, setMenu] = useState(false)
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('mpd_sidebar') === 'fechado')
+  const [newPost, setNewPost] = useState(false)
+  const cover = useSingleton<CoverT>('cover').item
+  const igHandle = cover?.handle?.replace(/^@/, '')
+  const toggleSidebar = () => {
+    if (window.matchMedia('(max-width: 860px)').matches) return setMenu(true)
+    setCollapsed((c) => {
+      localStorage.setItem('mpd_sidebar', c ? 'aberto' : 'fechado')
+      return !c
+    })
+  }
+  const current = ALL.find((t) => t.id === tab)!
 
   const NavItem = ({ t }: { t: NavDef }) => (
     <li>
@@ -160,13 +185,17 @@ function Shell({ user }: { user: User }) {
   )
 
   return (
-    <div className="shell">
+    <div className={`shell ${collapsed ? 'collapsed' : ''}`}>
       <nav className="sidebar" aria-label="Menu principal">
         <div className="brand">
-          <Logo />
+          <span className="brand-dot" aria-hidden="true" />
           <div>
-            <strong>Mapa de</strong>
-            <span>Presença Digital</span>
+            <strong>
+              mapa de
+              <br />
+              presença digital
+            </strong>
+            <span>{BRAND.name}</span>
           </div>
         </div>
         <div className="nav-scroll">
@@ -174,14 +203,45 @@ function Shell({ user }: { user: User }) {
             <div key={g.title} className="nav-group">
               <p className="nav-title">{g.title}</p>
               <ul className="nav">
-                {g.items.map((t) => (
-                  <NavItem key={t.id} t={t} />
-                ))}
+                {g.items
+                  .filter((t) => t.id !== 'personalizar') // fica em "Cores", no rodapé
+                  .map((t) => (
+                    <NavItem key={t.id} t={t} />
+                  ))}
               </ul>
             </div>
           ))}
+          <div className="nav-group">
+            <p className="nav-title">Acessos</p>
+            <ul className="nav access">
+              {ACCESS.map((a) => (
+                <li key={a.label}>
+                  <a href={a.label === 'Instagram' && igHandle ? `https://www.instagram.com/${igHandle}` : a.url} target="_blank" rel="noreferrer">
+                    <i className="access-icon" style={{ background: a.color }}>
+                      {a.glyph}
+                    </i>
+                    {a.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
         <div className="sidebar-foot">
+          <ul className="nav">
+            <li>
+              <button className={tab === 'personalizar' ? 'active' : ''} onClick={() => go('personalizar')}>
+                <Icon name="palette" />
+                <span>Cores</span>
+              </button>
+            </li>
+            <li>
+              <button onClick={() => auth.signOut()}>
+                <Icon name="logout" />
+                <span>Sair</span>
+              </button>
+            </li>
+          </ul>
           <button className="me" onClick={() => setAccount(true)}>
             <span className="avatar">{user.name.slice(0, 1).toUpperCase()}</span>
             <span className="me-text">
@@ -194,9 +254,20 @@ function Shell({ user }: { user: User }) {
       </nav>
 
       <main className="content">
-        <button className="mobile-account avatar" onClick={() => setAccount(true)} aria-label="Minha conta">
-          {user.name.slice(0, 1).toUpperCase()}
-        </button>
+        <header className="topbar">
+          <button className="topbar-menu" onClick={toggleSidebar} aria-label="Abrir ou fechar o menu">
+            <Icon name="menu" />
+          </button>
+          <p className="crumbs">
+            <span>Mapa de Presença Digital</span> / <strong>{current.label}</strong>
+          </p>
+          <button className="btn btn-primary btn-sm topbar-cta" onClick={() => setNewPost(true)}>
+            <Icon name="plus" size={15} /> Novo conteúdo
+          </button>
+          <button className="mobile-account avatar" onClick={() => setAccount(true)} aria-label="Minha conta">
+            {user.name.slice(0, 1).toUpperCase()}
+          </button>
+        </header>
         {loading ? (
           <div className="splash">Organizando seu mapa…</div>
         ) : error ? (
@@ -275,6 +346,7 @@ function Shell({ user }: { user: User }) {
         </div>
       )}
 
+      {newPost && <PostModal post={emptyPost()} onClose={() => setNewPost(false)} />}
       {account && <AccountModal user={user} onClose={() => setAccount(false)} />}
     </div>
   )

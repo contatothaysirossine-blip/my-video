@@ -34,7 +34,7 @@ Um presente da **Unique** para as clientes: um painel bonito e simples para plan
 <img src="docs/celular-menu.png" width="22%" alt="Menu no celular" />
 </p>
 
-**Cores da Unique:** marsala `#8C3A44`, amarelo manteiga `#F3E2A0`, branco e preto. Elas ficam em `src/lib/theme.ts` (objeto `BRAND`) e são o padrão de toda cliente nova. A cliente pode mudar para a paleta que preferir em *Personalizar*, e a escolha fica salva na conta dela, em qualquer aparelho.
+**Visual padrão:** preto e vermelho (`#E3242B`), com a capa "Mapa de presença digital" (`public/capa-mapa.jpg`). As cores ficam em `src/lib/theme.ts` (objeto `BRAND`). A cliente pode trocar de paleta em *Cores* (inclusive a versão clara e a marsala), mudar a capa e reorganizar a home, e tudo fica salvo na conta dela.
 
 ## Colocar no ar: Netlify (site) + Firebase (login e banco)
 

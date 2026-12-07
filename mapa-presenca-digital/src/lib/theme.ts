@@ -1,9 +1,9 @@
 /** Identidade da Unique: cores padrão do app. Troque aqui se a marca mudar. */
 export const BRAND = {
   name: 'Unique',
-  accent: '#8C3A44', // marsala
-  highlight: '#F3E2A0', // amarelo manteiga
-  ink: '#161213', // preto
+  accent: '#E3242B', // vermelho
+  highlight: '#F6D3D5', // rosado claro (detalhes)
+  ink: '#0A0A0A', // preto
   paper: '#FFFFFF', // branco
 }
 
@@ -17,11 +17,12 @@ export type Theme = {
   font: FontId
 }
 
-export const DEFAULT_THEME: Theme = { accent: BRAND.accent, highlight: BRAND.highlight, mode: 'creme', font: 'elegante' }
+export const DEFAULT_THEME: Theme = { accent: BRAND.accent, highlight: BRAND.highlight, mode: 'escuro', font: 'elegante' }
 
 export const PRESETS: { name: string; theme: Theme }[] = [
   { name: 'Unique', theme: DEFAULT_THEME },
-  { name: 'Unique noite', theme: { accent: '#B85A66', highlight: BRAND.highlight, mode: 'escuro', font: 'elegante' } },
+  { name: 'Unique clara', theme: { accent: BRAND.accent, highlight: BRAND.highlight, mode: 'claro', font: 'elegante' } },
+  { name: 'Marsala', theme: { accent: '#8C3A44', highlight: '#F3E2A0', mode: 'creme', font: 'elegante' } },
   { name: 'Rosé', theme: { accent: '#C0687A', highlight: '#F7D9DE', mode: 'claro', font: 'delicada' } },
   { name: 'Terracota', theme: { accent: '#B5654A', highlight: '#F1D7B8', mode: 'creme', font: 'elegante' } },
   { name: 'Oliva', theme: { accent: '#6B7A4B', highlight: '#E8E2C4', mode: 'creme', font: 'classica' } },
@@ -40,7 +41,7 @@ export const FONTS: { id: FontId; label: string; family: string }[] = [
 const MODES: Record<Mode, { bg: string; surface: string; ink: string }> = {
   claro: { bg: '#FFFFFF', surface: '#FFFFFF', ink: BRAND.ink },
   creme: { bg: '#FBF8F1', surface: '#FFFFFF', ink: BRAND.ink },
-  escuro: { bg: '#151112', surface: '#1F1A1B', ink: '#F6F0E6' },
+  escuro: { bg: '#070707', surface: '#141414', ink: '#F4F1EE' },
 }
 
 const LS_KEY = 'mpd_theme'

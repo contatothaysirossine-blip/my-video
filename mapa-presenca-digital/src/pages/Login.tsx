@@ -37,33 +37,18 @@ export default function Login() {
   }
 
   const titles: Record<Mode, string> = {
-    login: 'Que bom te ver por aqui',
+    login: 'Entrar no seu mapa',
     signup: 'Criar acesso de teste',
     forgot: 'Recuperar senha',
   }
 
   return (
     <div className="login">
-      <aside className="login-art">
-        <div className="login-brand">
-          <Logo /> Mapa de Presença Digital
-        </div>
-        <blockquote>
-          “Presença digital não é sobre postar todo dia. É sobre saber <em>o que</em>, <em>por que</em> e <em>quando</em>.”
-        </blockquote>
-        <ul className="login-list">
-          <li>Linha editorial clara</li>
-          <li>Calendário de conteúdo</li>
-          <li>Roteiros e copys organizados</li>
-          <li>Banco de ideias com inspirações</li>
-          <li>Assistente com Claude e ChatGPT</li>
-        </ul>
-        <p className="login-gift">Um presente da {BRAND.name} para você ♡</p>
-      </aside>
-
       <main className="login-panel">
         <form className="login-card" onSubmit={submit}>
-          <p className="kicker">Seu espaço de conteúdo</p>
+          <div className="login-cover" aria-hidden="true" />
+          <div className="login-body">
+          <p className="kicker">Mapa de Presença Digital</p>
           <h1>{titles[mode]}</h1>
 
           {mode === 'signup' && (
@@ -122,7 +107,9 @@ export default function Login() {
               Modo demonstração: os dados ficam salvos apenas neste navegador. Conecte o Firebase para dar um acesso individual a cada cliente.
             </p>
           )}
+          </div>
         </form>
+        <p className="login-gift">um presente {BRAND.name} ♡</p>
       </main>
     </div>
   )
