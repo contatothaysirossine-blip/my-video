@@ -1,7 +1,7 @@
 import { useMemo, useState, type DragEvent } from 'react'
 import { useCollection } from '../lib/data'
 import { FORMATS, PLATFORMS, POST_STATUS, type Copy, type Pillar, type Post, type PostStatus, type Reminder, type Script } from '../lib/types'
-import { addDays, fmtDate, fromISO, MONTHS, startOfWeek, toISO, todayISO } from '../lib/utils'
+import { addDays, compressImage, fmtDate, fromISO, MONTHS, startOfWeek, toISO, todayISO } from '../lib/utils'
 import { Chip, Empty, Field, Icon, Modal, PageHead, PillarSelect, PillarTag, Segmented, Select, confirmDelete, toast } from '../components/ui'
 
 export const emptyPost = (patch: Partial<Post> = {}): Partial<Post> => ({
@@ -23,7 +23,8 @@ export const statusOf = (s: PostStatus) => POST_STATUS.find((x) => x.id === s) ?
 export default function Planner() {
   const posts = useCollection<Post>('posts')
   const pillars = useCollection<Pillar>('pillars').items
-  const [view, setView] = useState<'calendario' | 'quadro' | 'lista'>('calendario')
+  const [view, setView] = useState<'calendario' | 'quadro' | 'feed' | 'lista'>(() => (sessionStorage.getItem('mpd_view') as 'calendario') || 'calendario')
+  const [when, setWhen] = useState<'todos' | 'semana' | 'atrasados'>('todos')
   const [month, setMonth] = useState(() => {
     const d = new Date()
     return new Date(d.getFullYear(), d.getMonth(), 1)
@@ -31,7 +32,20 @@ export default function Planner() {
   const [editing, setEditing] = useState<Partial<Post> | null>(null)
   const [pillarFilter, setPillarFilter] = useState('')
 
-  const filtered = posts.items.filter((p) => !pillarFilter || p.pillarId === pillarFilter)
+  const today = todayISO()
+  const weekStart = toISO(startOfWeek(new Date()))
+  const weekEnd = toISO(addDays(startOfWeek(new Date()), 6))
+  const late = (p: Post) => !!p.date && p.date < today && p.status !== 'publicado'
+  const filtered = posts.items.filter(
+    (p) =>
+      (!pillarFilter || p.pillarId === pillarFilter) &&
+      (when === 'todos' || (when === 'semana' ? p.date >= weekStart && p.date <= weekEnd : late(p))),
+  )
+  const lateCount = posts.items.filter(late).length
+  const changeView = (v: typeof view) => {
+    setView(v)
+    sessionStorage.setItem('mpd_view', v)
+  }
 
   return (
     <div className="page">
@@ -49,18 +63,33 @@ export default function Planner() {
       <div className="toolbar">
         <Segmented
           value={view}
-          onChange={setView}
+          onChange={changeView}
           options={[
             { value: 'calendario', label: 'Calendário', icon: 'calendar' },
             { value: 'quadro', label: 'Etapas', icon: 'columns' },
-            { value: 'lista', label: 'Lista', icon: 'grid' },
+            { value: 'feed', label: 'Prévia do feed', icon: 'grid' },
+            { value: 'lista', label: 'Lista', icon: 'menu' },
           ]}
         />
+        <div className="filter-chips">
+          {(
+            [
+              ['todos', 'Todos'],
+              ['semana', 'Esta semana'],
+              ['atrasados', `Atrasados${lateCount ? ` · ${lateCount}` : ''}`],
+            ] as const
+          ).map(([id, label]) => (
+            <button key={id} className={`fchip ${when === id ? 'on' : ''} ${id === 'atrasados' && lateCount ? 'alert' : ''}`} onClick={() => setWhen(id)}>
+              {label}
+            </button>
+          ))}
+        </div>
         <Select value={pillarFilter} onChange={setPillarFilter} placeholder="Todos os pilares" options={pillars.map((p) => ({ value: p.id, label: p.name }))} />
       </div>
 
       {view === 'calendario' && <Calendar month={month} setMonth={setMonth} posts={filtered} onOpen={setEditing} onNew={(date) => setEditing(emptyPost({ date }))} onMove={(id, date) => posts.update(id, { date })} />}
       {view === 'quadro' && <Board posts={filtered} onOpen={setEditing} onMove={(id, status) => posts.update(id, { status })} />}
+      {view === 'feed' && <FeedPreview posts={filtered} onOpen={setEditing} onNew={() => setEditing(emptyPost({ format: 'Carrossel' }))} />}
       {view === 'lista' && <List posts={filtered} onOpen={setEditing} />}
 
       {editing && <PostModal post={editing} onClose={() => setEditing(null)} />}
@@ -228,6 +257,53 @@ function Board({ posts, onOpen, onMove }: { posts: Post[]; onOpen: (p: Post) => 
   )
 }
 
+/* ---------------- Prévia do feed ---------------- */
+function FeedPreview({ posts, onOpen, onNew }: { posts: Post[]; onOpen: (p: Post) => void; onNew: () => void }) {
+  const pillars = useCollection<Pillar>('pillars').items
+  // O feed mostra o mais novo primeiro; Stories não aparecem no feed.
+  const feed = posts
+    .filter((p) => p.platform === 'Instagram' && p.format !== 'Stories' && p.date)
+    .sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')))
+  const today = todayISO()
+  return (
+    <section className="feed-wrap">
+      <div className="phone">
+        <div className="phone-head">
+          <strong>Prévia do feed</strong>
+          <small>{feed.length} post(s) · o mais novo primeiro</small>
+        </div>
+        <div className="feed-grid">
+          <button className="feed-cell feed-add" onClick={onNew} aria-label="Novo post">
+            <Icon name="plus" size={22} />
+          </button>
+          {feed.map((p) => {
+            const color = pillars.find((x) => x.id === p.pillarId)?.color ?? 'var(--accent)'
+            return (
+              <button
+                key={p.id}
+                className={`feed-cell ${p.date > today ? 'future' : ''}`}
+                onClick={() => onOpen(p)}
+                style={p.image ? { backgroundImage: `url(${p.image})` } : { background: `linear-gradient(160deg, color-mix(in srgb, ${color} 22%, var(--surface)), color-mix(in srgb, ${color} 55%, var(--surface)))` }}
+                title={`${p.title} · ${fmtDate(p.date)}`}
+              >
+                {!p.image && <span className="feed-title">{p.title}</span>}
+                <span className="feed-meta">
+                  {p.format === 'Reels' ? '▶' : p.format === 'Carrossel' ? '❐' : ''} {fmtDate(p.date)}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <aside className="feed-help">
+        <h2>Seu feed antes de postar</h2>
+        <p className="muted">Veja se o perfil está harmônico: cores, alternância de formatos e pilares. Os posts futuros aparecem mais claros.</p>
+        <p className="muted">Coloque a capa de cada post em <strong>Editar conteúdo → Capa do post</strong>. Sem capa, o quadradinho usa a cor do pilar.</p>
+      </aside>
+    </section>
+  )
+}
+
 /* ---------------- Lista ---------------- */
 function List({ posts, onOpen }: { posts: Post[]; onOpen: (p: Post) => void }) {
   const sorted = [...posts].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))
@@ -380,6 +456,34 @@ export function PostModal({ post, onClose }: { post: Partial<Post>; onClose: () 
             )}
           </div>
         )}
+
+        <Field label="Capa do post" hint="Aparece na prévia do feed." full>
+          <div className="upload-row">
+            {form.image && <img className="post-thumb" src={form.image} alt="" />}
+            <label className="btn btn-ghost btn-sm">
+              <Icon name="upload" size={14} /> {form.image ? 'Trocar capa' : 'Enviar capa'}
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={async (e) => {
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  try {
+                    set({ image: await compressImage(file, 720, 160_000) })
+                  } catch (err) {
+                    toast(err instanceof Error ? err.message : 'Não foi possível usar essa imagem.')
+                  }
+                }}
+              />
+            </label>
+            {form.image && (
+              <button type="button" className="btn btn-danger-ghost btn-sm" onClick={() => set({ image: '' })}>
+                Remover
+              </button>
+            )}
+          </div>
+        </Field>
 
         <Field label="Anotações" full>
           <textarea rows={3} value={form.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Referências, materiais necessários, observações…" />

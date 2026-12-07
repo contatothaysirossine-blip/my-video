@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import type { Tab } from '../App'
-import { useCollection, useData, useProfile } from '../lib/data'
-import type { Idea, Pillar, Post, Reminder, Script } from '../lib/types'
-import { addDays, fmtLong, greeting, startOfWeek, toISO, todayISO, WEEKDAY_IDS } from '../lib/utils'
-import { Chip, Icon, PillarTag, toast } from '../components/ui'
+import { useCollection, useData, useProfile, useSingleton } from '../lib/data'
+import { HOME_SECTIONS, type HomeLayout, type HomeSectionId, type Idea, type Pillar, type Post, type Reminder, type Script } from '../lib/types'
+import { addDays, fmtLong, greeting, MONTHS, startOfWeek, toISO, todayISO, WEEKDAY_IDS } from '../lib/utils'
+import { Chip, Icon, Modal, PillarTag, toast } from '../components/ui'
+import { Delta, fmtNum, monthKey as toMonthKey, useMetrics } from './Metrics'
 import { PostModal, emptyPost, statusOf } from './Planner'
 import { ReminderRow } from './Reminders'
 import { emptyIdea } from './Ideas'
@@ -52,22 +53,332 @@ export default function Dashboard({ go }: { go: (t: Tab) => void }) {
     toast('Ideia guardada no banco ✓')
   }
 
+  const weekSection = (
+    <section className="card week">
+      <div className="section-head">
+        <h2>Sua semana</h2>
+        <button className="link" onClick={() => go('planejamento')}>
+          Ver calendário <Icon name="arrow" size={14} />
+        </button>
+      </div>
+      <div className="week-strip">
+        {week.map((iso, i) => {
+          const dayPosts = posts.filter((p) => p.date === iso)
+          const d = addDays(weekStart, i)
+          return (
+            <div key={iso} className={`week-day ${iso === today ? 'today' : ''} ${iso < today ? 'past' : ''}`}>
+              <span className="wd">{d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</span>
+              <span className="dn">{d.getDate()}</span>
+              <div className="week-posts">
+                {dayPosts.map((p) => {
+                  const color = pillars.find((x) => x.id === p.pillarId)?.color ?? '#8A7F78'
+                  return (
+                    <button key={p.id} className={`post-chip ${p.status === 'publicado' ? 'done' : ''}`} style={{ borderLeftColor: color, background: `color-mix(in srgb, ${color} 10%, transparent)` }} onClick={() => setEditing(p)}>
+                      {p.status === 'publicado' && <Icon name="check" size={12} />}
+                      <span>{p.title}</span>
+                    </button>
+                  )
+                })}
+                <button className="add-mini" onClick={() => setEditing(emptyPost({ date: iso }))} aria-label="Adicionar conteúdo">
+                  <Icon name="plus" size={14} />
+                </button>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <div className="week-progress">
+        <span className="muted small">
+          {published}/{weekPosts.length} publicados
+        </span>
+        <span className="bar">
+          <i style={{ width: `${progress}%` }} />
+        </span>
+      </div>
+    </section>
+  )
+
+  const upcomingSection = (
+    <section className="card">
+      <div className="section-head">
+        <h2>Próximas postagens</h2>
+        <span className="muted small">7 dias</span>
+      </div>
+      {upcoming.length ? (
+        <ul className="upcoming">
+          {upcoming.map((p) => {
+            const st = statusOf(p.status)
+            return (
+              <li key={p.id}>
+                <button onClick={() => setEditing(p)}>
+                  <span className="up-date">
+                    <strong>{Number(p.date.slice(8))}</strong>
+                    <small>{new Date(p.date + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</small>
+                  </span>
+                  <span className="up-body">
+                    <strong>{p.title}</strong>
+                    <small>
+                      {p.time} · {p.platform} · {p.format}
+                    </small>
+                  </span>
+                  <Chip color={st.color}>{st.label}</Chip>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <p className="muted">Nada planejado para os próximos dias. Que tal puxar algo do banco de ideias?</p>
+      )}
+    </section>
+  )
+
+  const remindersSection = (
+    <section className="card">
+      <div className="section-head">
+        <h2>Lembretes</h2>
+        <button className="link" onClick={() => go('lembretes')}>
+          Todos <Icon name="arrow" size={14} />
+        </button>
+      </div>
+      {pendingReminders.length ? (
+        pendingReminders.slice(0, 5).map((r) => <ReminderRow key={r.id} r={r} late={r.date < today} />)
+      ) : (
+        <p className="muted">Nenhum lembrete pendente para hoje. Tudo em dia ✨</p>
+      )}
+    </section>
+  )
+
+  const pillarsSection = (
+    <section className="card">
+      <div className="section-head">
+        <h2>Equilíbrio dos pilares</h2>
+        <span className="muted small">este mês</span>
+      </div>
+      {pillars.length ? (
+        <ul className="balance">
+          {pillars.map((p) => {
+            const count = monthPosts.filter((x) => x.pillarId === p.id).length
+            const pct = monthPosts.length ? Math.round((count / monthPosts.length) * 100) : 0
+            return (
+              <li key={p.id}>
+                <div className="balance-head">
+                  <PillarTag id={p.id} />
+                  <span className="muted small">
+                    {pct}% <span className="target">· ideal {p.target || 0}%</span>
+                  </span>
+                </div>
+                <span className="bar">
+                  <i style={{ width: `${pct}%`, background: p.color }} />
+                  <b style={{ left: `${Math.min(p.target || 0, 100)}%` }} />
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <p className="muted">Crie seus pilares na linha editorial.</p>
+      )}
+    </section>
+  )
+
+  const ideaSection = (
+    <section className="card idea-capture">
+      <div className="section-head">
+        <h2>Teve uma ideia?</h2>
+      </div>
+      <p className="muted small">Anote antes que ela fuja. Ela vai direto para o seu banco de ideias.</p>
+      <form onSubmit={saveIdea}>
+        <textarea rows={3} value={quickIdea} onChange={(e) => setQuickIdea(e.target.value)} placeholder="Ex.: Reels mostrando 3 mitos sobre…" />
+        <button className="btn btn-primary btn-block">Guardar ideia</button>
+      </form>
+    </section>
+  )
+
   const onboarding = !profile?.about && !posts.length
+  const layout = useSingleton<HomeLayout>('home')
+  const [customizing, setCustomizing] = useState(false)
+  const order = normalizeOrder(layout.item?.order)
+  const hidden = layout.item?.hidden ?? []
+
+  /* ---- Resumo da semana em frases (como um assistente contando as novidades) ---- */
+  const late = posts.filter((p) => p.date && p.date < today && p.status !== 'publicado')
+  const remaining = weekPosts.filter((p) => p.date >= today && p.status !== 'publicado')
+  const readyScripts = scripts.filter((s) => s.status === 'pronto').length
+  const lagging = pillars
+    .map((p) => ({ p, pct: monthPosts.length ? Math.round((monthPosts.filter((x) => x.pillarId === p.id).length / monthPosts.length) * 100) : 0 }))
+    .filter((x) => monthPosts.length >= 4 && (x.p.target || 0) - x.pct >= 10)
+    .sort((a, b) => b.p.target - b.pct - (a.p.target - a.pct))[0]
+  const { byMonth } = useMetrics()
+  const metricMonths = Object.keys(byMonth).sort()
+  const lastM = metricMonths.length ? byMonth[metricMonths[metricMonths.length - 1]] : undefined
+  const beforeM = metricMonths.length > 1 ? byMonth[metricMonths[metricMonths.length - 2]] : undefined
+  const reachChange = lastM?.reach && beforeM?.reach ? Math.round(((lastM.reach - beforeM.reach) / beforeM.reach) * 100) : null
+
+  const insight: ReactNode[] = []
+  if (!weekPosts.length)
+    insight.push(
+      <>
+        Nada planejado para esta semana ainda.{' '}
+        <button className="link-inline" onClick={() => go('assistente')}>
+          Planejar com a IA
+        </button>
+        .
+      </>,
+    )
+  else
+    insight.push(
+      <>
+        Nesta semana, {published ? `${published} conteúdo(s) já publicado(s)` : 'nenhum conteúdo publicado ainda'} e{' '}
+        <button className="link-inline" onClick={() => go('planejamento')}>
+          {remaining.length} programado(s) até domingo
+        </button>
+        .
+      </>,
+    )
+  if (late.length)
+    insight.push(
+      <>
+        <button className="link-inline" onClick={() => go('planejamento')}>
+          {late.length} conteúdo(s) passaram da data
+        </button>{' '}
+        sem ser publicados.
+      </>,
+    )
+  if (readyScripts)
+    insight.push(
+      <>
+        <button className="link-inline" onClick={() => go('roteiros')}>
+          {readyScripts} roteiro(s) pronto(s)
+        </button>{' '}
+        esperando gravação.
+      </>,
+    )
+  if (lagging)
+    insight.push(
+      <>
+        O pilar <strong>{lagging.p.name}</strong> está abaixo do ideal este mês ({lagging.pct}% de {lagging.p.target}%).
+      </>,
+    )
+  if (reachChange !== null && lastM)
+    insight.push(
+      <>
+        Em {MONTHS[Number(lastM.month.slice(5)) - 1].toLowerCase()}, o alcance {reachChange >= 0 ? 'subiu' : 'caiu'} <strong>{Math.abs(reachChange)}%</strong>.
+      </>,
+    )
+  if (freshIdeas)
+    insight.push(
+      <>
+        Você tem{' '}
+        <button className="link-inline" onClick={() => go('ideias')}>
+          {freshIdeas} ideia(s) no banco
+        </button>{' '}
+        esperando virar conteúdo.
+      </>,
+    )
+
+  const thisMonth = byMonth[toMonthKey(now)] ?? lastM
+  const prevOfThis = thisMonth ? byMonth[toMonthKey(new Date(Number(thisMonth.month.slice(0, 4)), Number(thisMonth.month.slice(5)) - 2, 1))] : undefined
+
+  const openFeed = () => {
+    sessionStorage.setItem('mpd_view', 'feed')
+    go('planejamento')
+  }
+
+  const sections: Record<HomeSectionId, { full?: boolean; node: ReactNode }> = {
+    capa: { full: true, node: <Cover /> },
+    resumo: {
+      full: true,
+      node: (
+        <section className="insight">
+          <Icon name="bulb" size={18} />
+          <p>
+            {insight.map((n, i) => (
+              <span key={i}>{n} </span>
+            ))}
+          </p>
+        </section>
+      ),
+    },
+    atalhos: {
+      full: true,
+      node: (
+        <section className="shortcuts">
+          <Shortcut icon="plus" label="Novo conteúdo" onClick={() => setEditing(emptyPost())} />
+          <Shortcut icon="sparkle" label="Criar com IA" onClick={() => go('assistente')} />
+          <Shortcut icon="film" label="Roteiro" onClick={() => go('roteiros')} />
+          <Shortcut icon="pen" label="Legenda" onClick={() => go('copys')} />
+          <Shortcut icon="bulb" label="Ideias" onClick={() => go('ideias')} />
+          <Shortcut icon="grid" label="Prévia do feed" onClick={openFeed} />
+          <Shortcut icon="chart" label="Números" onClick={() => go('metricas')} />
+          <Shortcut icon="compass" label="Linha editorial" onClick={() => go('linha-editorial')} />
+        </section>
+      ),
+    },
+    semana: { full: true, node: weekSection },
+    metricas: {
+      full: true,
+      node: (
+        <section className="card">
+          <div className="section-head">
+            <h2>Números {thisMonth ? `de ${MONTHS[Number(thisMonth.month.slice(5)) - 1].toLowerCase()}` : 'do mês'}</h2>
+            <button className="link" onClick={() => go('metricas')}>
+              {thisMonth ? 'Ver análise' : 'Preencher'} <Icon name="arrow" size={14} />
+            </button>
+          </div>
+          {thisMonth ? (
+            <div className="mini-kpis">
+              <div>
+                <span>Seguidores</span>
+                <strong>{fmtNum(thisMonth.followers || 0)}</strong>
+                <Delta now={thisMonth.followers} before={prevOfThis?.followers} />
+              </div>
+              <div>
+                <span>Novos</span>
+                <strong>+{fmtNum(thisMonth.newFollowers || 0)}</strong>
+                <Delta now={thisMonth.newFollowers} before={prevOfThis?.newFollowers} />
+              </div>
+              <div>
+                <span>Alcance</span>
+                <strong>{fmtNum(thisMonth.reach || 0)}</strong>
+                <Delta now={thisMonth.reach} before={prevOfThis?.reach} />
+              </div>
+              <div>
+                <span>Visualizações</span>
+                <strong>{fmtNum(thisMonth.views || 0)}</strong>
+                <Delta now={thisMonth.views} before={prevOfThis?.views} />
+              </div>
+            </div>
+          ) : (
+            <p className="muted">Anote seus números do Instagram uma vez por mês e acompanhe a evolução aqui.</p>
+          )}
+        </section>
+      ),
+    },
+    proximas: { node: upcomingSection },
+    lembretes: { node: remindersSection },
+    pilares: { node: pillarsSection },
+    ideia: { node: ideaSection },
+  }
 
   return (
     <div className="page dashboard">
-      <Cover />
       <header className="hello">
         <div>
           <p className="kicker">{fmtLong(now)}</p>
-          <h1>
-            {greeting()}, <em>{user.name.split(' ')[0]}</em>
+          <h1 className="hello-title">
+            {greeting()}, <em>{user.name.split(' ')[0]}</em>.
           </h1>
           <p className="lead">{todayPlan ? <>Hoje é dia de: <strong>{todayPlan}</strong></> : 'Seu mapa de conteúdo, tudo em um só lugar.'}</p>
         </div>
-        <button className="btn btn-primary" onClick={() => setEditing(emptyPost())}>
-          <Icon name="plus" size={16} /> Planejar conteúdo
-        </button>
+        <div className="hello-actions">
+          <button className="btn btn-ghost btn-sm" onClick={() => setCustomizing(true)}>
+            <Icon name="settings" size={15} /> Personalizar home
+          </button>
+          <button className="btn btn-primary" onClick={() => setEditing(emptyPost())}>
+            <Icon name="plus" size={16} /> Planejar conteúdo
+          </button>
+        </div>
       </header>
 
       {onboarding && (
@@ -96,161 +407,118 @@ export default function Dashboard({ go }: { go: (t: Tab) => void }) {
         </section>
       )}
 
-      <section className="stats">
-        <button className="card stat" onClick={() => go('planejamento')}>
-          <span className="stat-label">Conteúdos da semana</span>
-          <strong>
-            {published}
-            <small>/{weekPosts.length} publicados</small>
-          </strong>
-          <span className="bar">
-            <i style={{ width: `${progress}%` }} />
-          </span>
-        </button>
-        <button className="card stat" onClick={() => go('lembretes')}>
-          <span className="stat-label">Lembretes para hoje</span>
-          <strong>{pendingReminders.length}</strong>
-          <span className="muted small">{pendingReminders.length ? 'pendentes' : 'tudo em dia ✨'}</span>
-        </button>
-        <button className="card stat" onClick={() => go('roteiros')}>
-          <span className="stat-label">Roteiros em andamento</span>
-          <strong>{scriptsInProgress}</strong>
-          <span className="muted small">para gravar</span>
-        </button>
-        <button className="card stat" onClick={() => go('ideias')}>
-          <span className="stat-label">Ideias no banco</span>
-          <strong>{freshIdeas}</strong>
-          <span className="muted small">esperando virar conteúdo</span>
-        </button>
-      </section>
-
-      <section className="card week">
-        <div className="section-head">
-          <h2>Sua semana</h2>
-          <button className="link" onClick={() => go('planejamento')}>
-            Ver calendário <Icon name="arrow" size={14} />
-          </button>
-        </div>
-        <div className="week-strip">
-          {week.map((iso, i) => {
-            const dayPosts = posts.filter((p) => p.date === iso)
-            const d = addDays(weekStart, i)
-            return (
-              <div key={iso} className={`week-day ${iso === today ? 'today' : ''} ${iso < today ? 'past' : ''}`}>
-                <span className="wd">{d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</span>
-                <span className="dn">{d.getDate()}</span>
-                <div className="week-posts">
-                  {dayPosts.map((p) => {
-                    const color = pillars.find((x) => x.id === p.pillarId)?.color ?? '#8A7F78'
-                    return (
-                      <button key={p.id} className={`post-chip ${p.status === 'publicado' ? 'done' : ''}`} style={{ borderLeftColor: color, background: `${color}14` }} onClick={() => setEditing(p)}>
-                        {p.status === 'publicado' && <Icon name="check" size={12} />}
-                        <span>{p.title}</span>
-                      </button>
-                    )
-                  })}
-                  <button className="add-mini" onClick={() => setEditing(emptyPost({ date: iso }))} aria-label="Adicionar conteúdo">
-                    <Icon name="plus" size={14} />
-                  </button>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </section>
-
-      <div className="dash-grid">
-        <section className="card">
-          <div className="section-head">
-            <h2>Próximas postagens</h2>
-            <span className="muted small">7 dias</span>
-          </div>
-          {upcoming.length ? (
-            <ul className="upcoming">
-              {upcoming.map((p) => {
-                const st = statusOf(p.status)
-                return (
-                  <li key={p.id}>
-                    <button onClick={() => setEditing(p)}>
-                      <span className="up-date">
-                        <strong>{Number(p.date.slice(8))}</strong>
-                        <small>{new Date(p.date + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</small>
-                      </span>
-                      <span className="up-body">
-                        <strong>{p.title}</strong>
-                        <small>
-                          {p.time} · {p.platform} · {p.format}
-                        </small>
-                      </span>
-                      <Chip color={st.color}>{st.label}</Chip>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          ) : (
-            <p className="muted">Nada planejado para os próximos dias. Que tal puxar algo do banco de ideias?</p>
-          )}
-        </section>
-
-        <section className="card">
-          <div className="section-head">
-            <h2>Lembretes</h2>
-            <button className="link" onClick={() => go('lembretes')}>
-              Todos <Icon name="arrow" size={14} />
-            </button>
-          </div>
-          {pendingReminders.length ? (
-            pendingReminders.slice(0, 5).map((r) => <ReminderRow key={r.id} r={r} late={r.date < today} />)
-          ) : (
-            <p className="muted">Nenhum lembrete pendente para hoje.</p>
-          )}
-        </section>
-
-        <section className="card">
-          <div className="section-head">
-            <h2>Equilíbrio dos pilares</h2>
-            <span className="muted small">este mês</span>
-          </div>
-          {pillars.length ? (
-            <ul className="balance">
-              {pillars.map((p) => {
-                const count = monthPosts.filter((x) => x.pillarId === p.id).length
-                const pct = monthPosts.length ? Math.round((count / monthPosts.length) * 100) : 0
-                return (
-                  <li key={p.id}>
-                    <div className="balance-head">
-                      <PillarTag id={p.id} />
-                      <span className="muted small">
-                        {pct}% <span className="target">· ideal {p.target || 0}%</span>
-                      </span>
-                    </div>
-                    <span className="bar">
-                      <i style={{ width: `${pct}%`, background: p.color }} />
-                      <b style={{ left: `${Math.min(p.target || 0, 100)}%` }} />
-                    </span>
-                  </li>
-                )
-              })}
-            </ul>
-          ) : (
-            <p className="muted">Crie seus pilares na linha editorial.</p>
-          )}
-        </section>
-
-        <section className="card idea-capture">
-          <div className="section-head">
-            <h2>Teve uma ideia?</h2>
-          </div>
-          <p className="muted small">Anote antes que ela fuja. Ela vai direto para o seu banco de ideias.</p>
-          <form onSubmit={saveIdea}>
-            <textarea rows={3} value={quickIdea} onChange={(e) => setQuickIdea(e.target.value)} placeholder="Ex.: Reels mostrando 3 mitos sobre…" />
-            <button className="btn btn-primary btn-block">Guardar ideia</button>
-          </form>
-        </section>
+      <div className="dash-flow">
+        {order
+          .filter((id) => !hidden.includes(id))
+          .map((id) => (
+            <div key={id} className={sections[id].full ? 'span-all' : ''}>
+              {sections[id].node}
+            </div>
+          ))}
       </div>
 
+      {customizing && (
+        <HomeCustomizer
+          order={order}
+          hidden={hidden}
+          onClose={() => setCustomizing(false)}
+          onSave={(o, h) => layout.save({ order: o, hidden: h })}
+        />
+      )}
       {editing && <PostModal post={editing} onClose={() => setEditing(null)} />}
     </div>
+  )
+}
+
+const DEFAULT_ORDER = HOME_SECTIONS.map((s) => s.id) as HomeSectionId[]
+/** Mantém a ordem salva e acrescenta seções novas que surgirem em versões futuras. */
+const normalizeOrder = (saved?: HomeSectionId[]) => {
+  const known = (saved ?? []).filter((id) => DEFAULT_ORDER.includes(id))
+  return [...known, ...DEFAULT_ORDER.filter((id) => !known.includes(id))]
+}
+
+function Shortcut({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) {
+  return (
+    <button className="card shortcut" onClick={onClick}>
+      <span className="shortcut-icon">
+        <Icon name={icon} size={20} />
+      </span>
+      <span>{label}</span>
+    </button>
+  )
+}
+
+function HomeCustomizer({
+  order: initialOrder,
+  hidden: initialHidden,
+  onClose,
+  onSave,
+}: {
+  order: HomeSectionId[]
+  hidden: HomeSectionId[]
+  onClose: () => void
+  onSave: (order: HomeSectionId[], hidden: HomeSectionId[]) => void
+}) {
+  const [order, setOrder] = useState(initialOrder)
+  const [hidden, setHidden] = useState(initialHidden)
+  const move = (i: number, dir: -1 | 1) => {
+    const next = [...order]
+    const j = i + dir
+    if (j < 0 || j >= next.length) return
+    ;[next[i], next[j]] = [next[j], next[i]]
+    setOrder(next)
+  }
+  const label = (id: HomeSectionId) => HOME_SECTIONS.find((s) => s.id === id)!.label
+  return (
+    <Modal
+      title="Personalizar minha home"
+      onClose={onClose}
+      footer={
+        <>
+          <button
+            className="btn btn-ghost"
+            onClick={() => {
+              setOrder(DEFAULT_ORDER)
+              setHidden([])
+            }}
+          >
+            Voltar ao padrão
+          </button>
+          <span className="spacer" />
+          <button
+            className="btn btn-primary"
+            onClick={() => {
+              onSave(order, hidden)
+              toast('Home atualizada ✓')
+              onClose()
+            }}
+          >
+            Salvar
+          </button>
+        </>
+      }
+    >
+      <p className="muted small">Ligue, desligue e reordene. A home fica com a sua cara.</p>
+      <ul className="customizer">
+        {order.map((id, i) => {
+          const on = !hidden.includes(id)
+          return (
+            <li key={id} className={on ? '' : 'off'}>
+              <label className="switch">
+                <input type="checkbox" checked={on} onChange={() => setHidden(on ? [...hidden, id] : hidden.filter((h) => h !== id))} />
+                <i />
+              </label>
+              <span>{label(id)}</span>
+              <button className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Subir ${label(id)}`}>
+                <Icon name="up" size={16} />
+              </button>
+              <button className="icon-btn" onClick={() => move(i, 1)} disabled={i === order.length - 1} aria-label={`Descer ${label(id)}`}>
+                <Icon name="down" size={16} />
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </Modal>
   )
 }

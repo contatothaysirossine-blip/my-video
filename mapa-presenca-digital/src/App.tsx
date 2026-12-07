@@ -15,6 +15,10 @@ import Ideas from './pages/Ideas'
 import Assistant from './pages/Assistant'
 import Connectors from './pages/Connectors'
 import Appearance, { useAppearance } from './pages/Appearance'
+import Metrics from './pages/Metrics'
+import { useCollection } from './lib/data'
+import type { Idea, Post, Reminder, Script } from './lib/types'
+import { todayISO } from './lib/utils'
 
 export type Tab =
   | 'painel'
@@ -24,25 +28,56 @@ export type Tab =
   | 'roteiros'
   | 'copys'
   | 'ideias'
+  | 'metricas'
   | 'assistente'
   | 'conectores'
   | 'personalizar'
 
-const MAIN: { id: Tab; label: string; short?: string; icon: string }[] = [
-  { id: 'painel', label: 'Painel', icon: 'home' },
-  { id: 'linha-editorial', label: 'Linha editorial', short: 'Linha', icon: 'compass' },
+type NavDef = { id: Tab; label: string; icon: string }
+const GROUPS: { title: string; items: NavDef[] }[] = [
+  {
+    title: 'Geral',
+    items: [
+      { id: 'painel', label: 'Painel', icon: 'home' },
+      { id: 'lembretes', label: 'Lembretes', icon: 'bell' },
+    ],
+  },
+  {
+    title: 'Estratégia',
+    items: [
+      { id: 'linha-editorial', label: 'Linha editorial', icon: 'compass' },
+      { id: 'metricas', label: 'Números', icon: 'chart' },
+    ],
+  },
+  {
+    title: 'Produção',
+    items: [
+      { id: 'planejamento', label: 'Planejamento', icon: 'calendar' },
+      { id: 'ideias', label: 'Banco de ideias', icon: 'bulb' },
+      { id: 'roteiros', label: 'Roteiros', icon: 'film' },
+      { id: 'copys', label: 'Copys', icon: 'pen' },
+    ],
+  },
+  {
+    title: 'Inteligência',
+    items: [{ id: 'assistente', label: 'Assistente IA', icon: 'sparkle' }],
+  },
+  {
+    title: 'Ajustes',
+    items: [
+      { id: 'conectores', label: 'Conectores', icon: 'plug' },
+      { id: 'personalizar', label: 'Personalizar', icon: 'palette' },
+    ],
+  },
+]
+const ALL = GROUPS.flatMap((g) => g.items)
+/** Barra do celular: 4 atalhos + a IA no centro; o resto fica em "Menu". */
+const MOBILE: (NavDef & { short: string })[] = [
+  { id: 'painel', label: 'Painel', short: 'Início', icon: 'home' },
   { id: 'planejamento', label: 'Planejamento', short: 'Agenda', icon: 'calendar' },
-  { id: 'lembretes', label: 'Lembretes', icon: 'bell' },
-  { id: 'roteiros', label: 'Roteiros', icon: 'film' },
-  { id: 'copys', label: 'Copys', icon: 'pen' },
-  { id: 'ideias', label: 'Banco de ideias', short: 'Ideias', icon: 'bulb' },
   { id: 'assistente', label: 'Assistente IA', short: 'IA', icon: 'sparkle' },
+  { id: 'ideias', label: 'Banco de ideias', short: 'Ideias', icon: 'bulb' },
 ]
-const SETTINGS: { id: Tab; label: string; short?: string; icon: string }[] = [
-  { id: 'conectores', label: 'Conectores', icon: 'plug' },
-  { id: 'personalizar', label: 'Personalizar', short: 'Estilo', icon: 'palette' },
-]
-const ALL = [...MAIN, ...SETTINGS]
 
 const readTab = (): Tab => {
   const h = window.location.hash.replace('#/', '').replace('#', '') as Tab
@@ -111,12 +146,15 @@ function Shell({ user }: { user: User }) {
     window.scrollTo({ top: 0 })
   }
 
-  const NavItem = ({ t }: { t: (typeof ALL)[number] }) => (
+  const counts = useNavCounts()
+  const [menu, setMenu] = useState(false)
+
+  const NavItem = ({ t }: { t: NavDef }) => (
     <li>
       <button className={tab === t.id ? 'active' : ''} onClick={() => go(t.id)} aria-current={tab === t.id ? 'page' : undefined}>
         <Icon name={t.icon} />
-        <span className="nav-long">{t.label}</span>
-        <span className="nav-short">{t.short ?? t.label}</span>
+        <span>{t.label}</span>
+        {!!counts[t.id] && <span className={`nav-count ${t.id === 'lembretes' ? 'alert' : ''}`}>{counts[t.id]}</span>}
       </button>
     </li>
   )
@@ -131,15 +169,18 @@ function Shell({ user }: { user: User }) {
             <span>Presença Digital</span>
           </div>
         </div>
-        <ul className="nav">
-          {MAIN.map((t) => (
-            <NavItem key={t.id} t={t} />
+        <div className="nav-scroll">
+          {GROUPS.map((g) => (
+            <div key={g.title} className="nav-group">
+              <p className="nav-title">{g.title}</p>
+              <ul className="nav">
+                {g.items.map((t) => (
+                  <NavItem key={t.id} t={t} />
+                ))}
+              </ul>
+            </div>
           ))}
-          <li className="nav-sep" aria-hidden="true" />
-          {SETTINGS.map((t) => (
-            <NavItem key={t.id} t={t} />
-          ))}
-        </ul>
+        </div>
         <div className="sidebar-foot">
           <button className="me" onClick={() => setAccount(true)}>
             <span className="avatar">{user.name.slice(0, 1).toUpperCase()}</span>
@@ -169,6 +210,7 @@ function Shell({ user }: { user: User }) {
             {tab === 'roteiros' && <Scripts />}
             {tab === 'copys' && <Copys />}
             {tab === 'ideias' && <Ideas />}
+            {tab === 'metricas' && <Metrics />}
             {tab === 'assistente' && <Assistant go={go} />}
             {tab === 'conectores' && <Connectors />}
             {tab === 'personalizar' && <Appearance />}
@@ -176,9 +218,90 @@ function Shell({ user }: { user: User }) {
         )}
       </main>
 
+      <nav className="tabbar" aria-label="Menu do celular">
+        {MOBILE.slice(0, 2).map((t) => (
+          <TabButton key={t.id} t={t} active={tab === t.id} onClick={() => go(t.id)} />
+        ))}
+        <button className={`tab-ai ${tab === 'assistente' ? 'active' : ''}`} onClick={() => go('assistente')}>
+          <span>
+            <Icon name="sparkle" size={22} />
+          </span>
+          IA
+        </button>
+        <TabButton t={MOBILE[3]} active={tab === 'ideias'} onClick={() => go('ideias')} />
+        <button className={`tab ${menu || !MOBILE.some((m) => m.id === tab) ? 'active' : ''}`} onClick={() => setMenu(true)}>
+          <Icon name="menu" size={20} />
+          Menu
+        </button>
+      </nav>
+
+      {menu && (
+        <div className="sheet-backdrop" onClick={() => setMenu(false)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Menu">
+            <span className="sheet-handle" />
+            {GROUPS.map((g) => (
+              <div key={g.title}>
+                <p className="nav-title">{g.title}</p>
+                <div className="sheet-grid">
+                  {g.items.map((t) => (
+                    <button
+                      key={t.id}
+                      className={tab === t.id ? 'active' : ''}
+                      onClick={() => {
+                        setMenu(false)
+                        go(t.id)
+                      }}
+                    >
+                      <span className="sheet-icon">
+                        <Icon name={t.icon} size={20} />
+                        {!!counts[t.id] && <b>{counts[t.id]}</b>}
+                      </span>
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <button
+              className="btn btn-ghost btn-block mt"
+              onClick={() => {
+                setMenu(false)
+                setAccount(true)
+              }}
+            >
+              <Icon name="user" size={16} /> Minha conta
+            </button>
+          </div>
+        </div>
+      )}
+
       {account && <AccountModal user={user} onClose={() => setAccount(false)} />}
     </div>
   )
+}
+
+function TabButton({ t, active, onClick }: { t: (typeof MOBILE)[number]; active: boolean; onClick: () => void }) {
+  return (
+    <button className={`tab ${active ? 'active' : ''}`} onClick={onClick} aria-current={active ? 'page' : undefined}>
+      <Icon name={t.icon} size={20} />
+      {t.short}
+    </button>
+  )
+}
+
+/** Números ao lado dos itens do menu (o que está esperando a cliente). */
+function useNavCounts(): Partial<Record<Tab, number>> {
+  const reminders = useCollection<Reminder>('reminders').items
+  const ideas = useCollection<Idea>('ideas').items
+  const scripts = useCollection<Script>('scripts').items
+  const posts = useCollection<Post>('posts').items
+  const today = todayISO()
+  return {
+    lembretes: reminders.filter((r) => !r.done && r.date <= today).length,
+    ideias: ideas.filter((i) => i.status === 'nova').length,
+    roteiros: scripts.filter((s) => s.status !== 'gravado').length,
+    planejamento: posts.filter((p) => p.date && p.date < today && p.status !== 'publicado').length,
+  }
 }
 
 function AccountModal({ user, onClose }: { user: User; onClose: () => void }) {

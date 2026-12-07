@@ -33,6 +33,7 @@ export type Post = Base & {
   scriptId: string
   copyId: string
   notes: string
+  image?: string // capa do post para a prévia do feed (data URL comprimida)
 }
 
 export type Reminder = Base & {
@@ -145,3 +146,31 @@ export type Appearance = Base & {
   mode: 'claro' | 'creme' | 'escuro'
   font: 'elegante' | 'classica' | 'delicada' | 'moderna'
 }
+
+/** Números do Instagram de um mês (a cliente preenche à mão). */
+export type Metric = Base & {
+  month: string // YYYY-MM
+  followers: number // total no fim do mês
+  newFollowers: number
+  reach: number // contas alcançadas
+  views: number
+  interactions: number
+  profileVisits: number
+  linkClicks: number
+  messages: number // conversas no direct
+  notes: string
+}
+
+export const HOME_SECTIONS = [
+  { id: 'capa', label: 'Capa' },
+  { id: 'resumo', label: 'Resumo da semana' },
+  { id: 'atalhos', label: 'Atalhos' },
+  { id: 'semana', label: 'Sua semana' },
+  { id: 'metricas', label: 'Números do mês' },
+  { id: 'proximas', label: 'Próximas postagens' },
+  { id: 'lembretes', label: 'Lembretes' },
+  { id: 'pilares', label: 'Equilíbrio dos pilares' },
+  { id: 'ideia', label: 'Ideia rápida' },
+] as const
+export type HomeSectionId = (typeof HOME_SECTIONS)[number]['id']
+export type HomeLayout = Base & { order: HomeSectionId[]; hidden: HomeSectionId[] }

@@ -8,9 +8,10 @@ Um presente da **Unique** para as clientes: um painel bonito e simples para plan
 
 | Aba | O que a cliente faz ali |
 | --- | --- |
-| **Painel** | Vê a **capa** dela, a semana, as próximas postagens, os lembretes do dia e o equilíbrio dos pilares, e guarda uma ideia rápida. |
+| **Painel** | Vê a **capa**, um **resumo da semana em frases** (o que foi publicado, o que atrasou, roteiros prontos, pilar abaixo do ideal), **atalhos**, os números do mês, a semana, os lembretes e o equilíbrio dos pilares. Em **Personalizar home** ela liga, desliga e reordena cada bloco. |
+| **Números** | Anota os números do Instagram uma vez por mês e vê a evolução, o gráfico de seguidores, o **funil do conteúdo** (alcance → visitas → seguidores → direct, com a maior queda destacada) e uma leitura da IA. |
 | **Linha editorial** | Preenche o posicionamento, os pilares (com cor e % ideal) e o ritmo da semana. Tudo salva sozinho. |
-| **Planejamento** | Usa o calendário do mês (arrasta para mudar a data), o quadro por etapas (Ideia → Publicado) e a lista. |
+| **Planejamento** | Usa o calendário do mês (arrasta para mudar a data), o quadro por etapas (Ideia → Publicado), a **prévia do feed** do Instagram (com a capa de cada post) e a lista, com filtros de semana e atrasados. |
 | **Lembretes** | Vê os lembretes atrasados, de hoje e dos próximos dias, com botão para o **Google Agenda**, que avisa no celular. |
 | **Roteiros** | Escreve gancho, desenvolvimento e CTA. Tem 5 modelos prontos e o botão **✨ Escrever com IA**. |
 | **Copys** | Usa fórmulas (AIDA, PAS, Storytelling…), contador do Instagram, **✨ Escrever legenda com IA** e botão de copiar. |
@@ -24,8 +25,13 @@ Um presente da **Unique** para as clientes: um painel bonito e simples para plan
 <img src="docs/assistente.png" width="49%" alt="Assistente IA" />
 </p>
 <p>
+<img src="docs/numeros.png" width="49%" alt="Números" />
+<img src="docs/feed.png" width="49%" alt="Prévia do feed" />
+</p>
+<p>
 <img src="docs/modo-escuro.png" width="49%" alt="Modo escuro" />
 <img src="docs/celular.png" width="22%" alt="Celular" />
+<img src="docs/celular-menu.png" width="22%" alt="Menu no celular" />
 </p>
 
 **Cores da Unique:** marsala `#8C3A44`, amarelo manteiga `#F3E2A0`, branco e preto. Elas ficam em `src/lib/theme.ts` (objeto `BRAND`) e são o padrão de toda cliente nova. A cliente pode mudar para a paleta que preferir em *Personalizar*, e a escolha fica salva na conta dela, em qualquer aparelho.
