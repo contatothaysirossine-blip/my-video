@@ -1,0 +1,174 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Inter,70,&H00FFFFFF,&H00FFFFFF,&H90000000,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,5,40,40,0,1
+Style: HookA,Inter,60,&H00FFFFFF,&H00FFFFFF,&H80000000,&H00000000,-1,0,0,0,100,100,1,0,1,2.5,0,5,40,40,0,1
+Style: HookB,Liberation Serif,104,&H00FFFFFF,&H00FFFFFF,&H80000000,&H00000000,0,-1,0,0,100,100,0,0,1,3,0,5,20,20,0,1
+Style: CardA,Inter,58,&H00403A35,&H00403A35,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,5,40,40,0,1
+Style: CardB,Inter,170,&H00201C1A,&H00201C1A,&H00000000,&H00000000,-1,0,0,0,100,100,-4,0,1,0,0,5,20,20,0,1
+Style: Box,Inter,10,&H00000000,&H00000000,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: End,Inter,60,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,1,0,1,0,0,5,40,40,0,1
+Style: EndB,Liberation Serif,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,-1,0,0,100,100,0,0,1,0,0,5,20,20,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 2,0:00:00.05,0:00:03.02,HookA,,0,0,0,,{\pos(540,1035)\fad(250,250)\blur4}O mês de dezembro
+Dialogue: 2,0:00:00.20,0:00:03.02,HookB,,0,0,0,,{\pos(540,1140)\fad(300,250)\blur4}pesa no casamento?
+Dialogue: 2,0:00:54.69,0:00:58.11,CardA,,0,0,0,,{\pos(540,215)\fad(250,200)}a chave está em fazer
+Dialogue: 2,0:00:54.89,0:00:58.11,CardB,,0,0,0,,{\pos(540,365)\fad(300,200)\fscx96\fscy96\t(0,350,\fscx100\fscy100)}Acordos
+Dialogue: 1,0:02:01.66,0:02:03.55,Box,,0,0,0,,{\pos(0,0)\1a&HFF&\t(0,600,\1a&H50&)\p1}m 0 0 l 1080 0 1080 1920 0 1920{\p0}
+Dialogue: 2,0:02:02.01,0:02:03.55,End,,0,0,0,,{\pos(540,880)\fad(400,0)}Siga para mais
+Dialogue: 2,0:02:02.21,0:02:03.55,EndB,,0,0,0,,{\pos(540,985)\fad(450,0)}dicas de casamento
+Dialogue: 0,0:00:03.24,0:00:03.96,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}isso é real
+Dialogue: 0,0:00:03.96,0:00:05.36,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}ou é exagero?
+Dialogue: 0,0:00:05.36,0:00:06.08,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}mito ou
+Dialogue: 0,0:00:06.08,0:00:07.06,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}realidade?
+Dialogue: 0,0:00:07.06,0:00:07.84,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}está rolando a
+Dialogue: 0,0:00:07.84,0:00:08.84,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}conversa aí pelas
+Dialogue: 0,0:00:08.84,0:00:09.44,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}redes falando
+Dialogue: 0,0:00:09.44,0:00:10.06,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}que o mês
+Dialogue: 0,0:00:10.06,0:00:11.20,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}de dezembro
+Dialogue: 0,0:00:11.20,0:00:11.74,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}provoca
+Dialogue: 0,0:00:11.74,0:00:12.60,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}dezembrite
+Dialogue: 0,0:00:12.60,0:00:13.88,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}isso não existe
+Dialogue: 0,0:00:13.88,0:00:14.09,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}gente
+Dialogue: 0,0:00:14.09,0:00:15.55,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}que são tensões
+Dialogue: 0,0:00:15.55,0:00:16.13,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}problemas no
+Dialogue: 0,0:00:16.13,0:00:16.97,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}casamento por
+Dialogue: 0,0:00:16.97,0:00:17.51,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}causa do mês
+Dialogue: 0,0:00:17.51,0:00:18.06,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}de dezembro
+Dialogue: 0,0:00:18.06,0:00:18.40,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}eu vou te
+Dialogue: 0,0:00:18.40,0:00:18.98,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}falar
+Dialogue: 0,0:00:18.98,0:00:19.38,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}chega o fim
+Dialogue: 0,0:00:19.38,0:00:20.00,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}do ano
+Dialogue: 0,0:00:20.00,0:00:20.46,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}todo mundo está
+Dialogue: 0,0:00:20.46,0:00:21.42,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}muito cansado
+Dialogue: 0,0:00:21.42,0:00:22.17,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}não é verdade?
+Dialogue: 0,0:00:22.17,0:00:23.19,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}encerramento de
+Dialogue: 0,0:00:23.19,0:00:24.59,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}várias coisas
+Dialogue: 0,0:00:24.59,0:00:25.53,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}então as pessoas
+Dialogue: 0,0:00:25.53,0:00:26.19,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}estão mais
+Dialogue: 0,0:00:26.19,0:00:26.69,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}tensas
+Dialogue: 0,0:00:26.69,0:00:27.11,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}estão mais
+Dialogue: 0,0:00:27.11,0:00:28.12,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}cansadas
+Dialogue: 0,0:00:28.12,0:00:28.58,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}muitos estão
+Dialogue: 0,0:00:28.58,0:00:29.60,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}sonhando já com
+Dialogue: 0,0:00:29.60,0:00:30.68,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}as férias
+Dialogue: 0,0:00:30.68,0:00:31.26,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}e aí vem
+Dialogue: 0,0:00:31.26,0:00:32.08,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}essa conversa
+Dialogue: 0,0:00:32.08,0:00:32.58,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}que o mês
+Dialogue: 0,0:00:32.58,0:00:33.44,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}de dezembro faz
+Dialogue: 0,0:00:33.44,0:00:34.64,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}com que você
+Dialogue: 0,0:00:34.64,0:00:35.48,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}tenha problemas
+Dialogue: 0,0:00:35.48,0:00:36.26,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}no casamento
+Dialogue: 0,0:00:36.26,0:00:36.88,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}eu não vou
+Dialogue: 0,0:00:36.88,0:00:38.00,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}descartar isso
+Dialogue: 0,0:00:38.00,0:00:38.80,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}porque também
+Dialogue: 0,0:00:38.80,0:00:40.04,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}vem as festas
+Dialogue: 0,0:00:40.04,0:00:40.60,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}e como as
+Dialogue: 0,0:00:40.60,0:00:41.18,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}pessoas estão
+Dialogue: 0,0:00:41.18,0:00:41.48,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}tão
+Dialogue: 0,0:00:41.48,0:00:42.57,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}sobrecarregadas
+Dialogue: 0,0:00:42.57,0:00:43.13,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}vai vir o
+Dialogue: 0,0:00:43.13,0:00:44.09,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}exagero
+Dialogue: 0,0:00:44.09,0:00:44.75,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}aquele marido
+Dialogue: 0,0:00:44.75,0:00:45.78,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}que bebe demais
+Dialogue: 0,0:00:45.78,0:00:46.36,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}aquela esposa
+Dialogue: 0,0:00:46.36,0:00:47.90,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}que bebe demais
+Dialogue: 0,0:00:47.90,0:00:48.60,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}passa -se dos
+Dialogue: 0,0:00:48.60,0:00:49.62,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}limites em muitas
+Dialogue: 0,0:00:49.62,0:00:50.22,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}questões
+Dialogue: 0,0:00:50.22,0:00:50.54,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}então
+Dialogue: 0,0:00:50.54,0:00:51.68,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}como você pode
+Dialogue: 0,0:00:51.68,0:00:52.60,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}resolver isso
+Dialogue: 0,0:00:52.60,0:00:53.20,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}e tornar o
+Dialogue: 0,0:00:53.20,0:00:53.98,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}seu dezembro
+Dialogue: 0,0:00:53.98,0:00:54.89,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}ainda melhor?
+Dialogue: 0,0:00:57.96,0:00:58.34,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}o que são
+Dialogue: 0,0:00:58.34,0:00:59.08,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}esses acordos?
+Dialogue: 0,0:00:59.08,0:00:59.74,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}antes de sair
+Dialogue: 0,0:00:59.74,0:01:00.18,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}para aquela
+Dialogue: 0,0:01:00.18,0:01:01.60,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}confraternização
+Dialogue: 0,0:01:01.60,0:01:03.04,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}antes de sair
+Dialogue: 0,0:01:03.04,0:01:04.68,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}aquele amigo X
+Dialogue: 0,0:01:04.68,0:01:05.46,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}converse com seu
+Dialogue: 0,0:01:05.46,0:01:06.22,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}esposo
+Dialogue: 0,0:01:06.22,0:01:07.23,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}faça um acordo
+Dialogue: 0,0:01:07.23,0:01:07.39,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}olha
+Dialogue: 0,0:01:07.39,0:01:07.85,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}quando chegar
+Dialogue: 0,0:01:07.85,0:01:09.11,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}está o limite
+Dialogue: 0,0:01:09.11,0:01:09.75,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}vamos usar essa
+Dialogue: 0,0:01:09.75,0:01:10.90,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}palavra
+Dialogue: 0,0:01:10.90,0:01:11.56,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}vamos fazer
+Dialogue: 0,0:01:11.56,0:01:12.30,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}assim
+Dialogue: 0,0:01:12.30,0:01:12.88,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}para que não
+Dialogue: 0,0:01:12.88,0:01:13.94,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}haja discussões
+Dialogue: 0,0:01:13.94,0:01:14.56,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}depois
+Dialogue: 0,0:01:14.56,0:01:14.86,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}então
+Dialogue: 0,0:01:14.86,0:01:15.64,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}se você fizer
+Dialogue: 0,0:01:15.64,0:01:16.74,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}acordos antes
+Dialogue: 0,0:01:16.74,0:01:17.20,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}de ir
+Dialogue: 0,0:01:17.20,0:01:19.12,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}vai ajudar ali
+Dialogue: 0,0:01:19.12,0:01:19.54,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}nós também
+Dialogue: 0,0:01:19.54,0:01:20.82,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}podemos escolher
+Dialogue: 0,0:01:20.82,0:01:21.96,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}descansar
+Dialogue: 0,0:01:21.96,0:01:22.80,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}não frequentar
+Dialogue: 0,0:01:22.80,0:01:23.54,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}todos os
+Dialogue: 0,0:01:23.54,0:01:24.29,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}ambientes
+Dialogue: 0,0:01:24.29,0:01:25.25,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}muitos ambientes
+Dialogue: 0,0:01:25.25,0:01:25.93,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}eles vão ser
+Dialogue: 0,0:01:25.93,0:01:26.61,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}tóxicos
+Dialogue: 0,0:01:26.61,0:01:26.99,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}então
+Dialogue: 0,0:01:26.99,0:01:27.41,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}você precisa
+Dialogue: 0,0:01:27.41,0:01:28.03,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}estar naquela
+Dialogue: 0,0:01:28.03,0:01:28.93,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}festinha mesmo?
+Dialogue: 0,0:01:28.93,0:01:29.75,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}tem certeza que
+Dialogue: 0,0:01:29.75,0:01:30.33,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}você precisa
+Dialogue: 0,0:01:30.33,0:01:31.05,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}estar lá?
+Dialogue: 0,0:01:31.05,0:01:32.13,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}talvez você não
+Dialogue: 0,0:01:32.13,0:01:32.97,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}precise
+Dialogue: 0,0:01:32.97,0:01:33.58,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}então
+Dialogue: 0,0:01:33.58,0:01:34.38,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}sua presença não
+Dialogue: 0,0:01:34.38,0:01:34.98,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}vai fazer nem
+Dialogue: 0,0:01:34.98,0:01:36.24,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}tanta diferença
+Dialogue: 0,0:01:36.24,0:01:36.92,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}para que você
+Dialogue: 0,0:01:36.92,0:01:37.52,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}vai lá se
+Dialogue: 0,0:01:37.52,0:01:38.22,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}estressar?
+Dialogue: 0,0:01:38.22,0:01:39.16,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}vai descansar
+Dialogue: 0,0:01:39.16,0:01:39.92,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}vai fazer alguma
+Dialogue: 0,0:01:39.92,0:01:40.34,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}coisa com a
+Dialogue: 0,0:01:40.34,0:01:41.22,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}sua família
+Dialogue: 0,0:01:41.22,0:01:41.68,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}então
+Dialogue: 0,0:01:41.68,0:01:42.60,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}faça escolhas
+Dialogue: 0,0:01:42.60,0:01:43.52,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}mais saudáveis
+Dialogue: 0,0:01:43.52,0:01:44.02,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}para a sua
+Dialogue: 0,0:01:44.02,0:01:44.69,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}vida
+Dialogue: 0,0:01:44.69,0:01:45.81,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}isso pode tornar
+Dialogue: 0,0:01:45.81,0:01:46.33,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}o seu mês
+Dialogue: 0,0:01:46.33,0:01:46.95,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}de dezembro
+Dialogue: 0,0:01:46.95,0:01:47.73,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}melhor e você
+Dialogue: 0,0:01:47.73,0:01:49.27,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}pode curtir ainda
+Dialogue: 0,0:01:49.27,0:01:50.09,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}melhor as suas
+Dialogue: 0,0:01:50.09,0:01:50.26,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}festas
+Dialogue: 0,0:01:50.26,0:01:50.76,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}e se você
+Dialogue: 0,0:01:50.76,0:01:51.44,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}quer saber como
+Dialogue: 0,0:01:51.44,0:01:52.08,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}manter o seu
+Dialogue: 0,0:01:52.08,0:01:52.68,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}casamento
+Dialogue: 0,0:01:52.68,0:01:53.84,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}saudável e
+Dialogue: 0,0:01:53.84,0:01:54.90,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}restaurar aquilo
+Dialogue: 0,0:01:54.90,0:01:55.54,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}que é mais
+Dialogue: 0,0:01:55.54,0:01:56.36,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}importante para
+Dialogue: 0,0:01:56.36,0:01:57.06,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}você
+Dialogue: 0,0:01:57.06,0:01:57.58,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}já me segue
+Dialogue: 0,0:01:57.58,0:01:58.54,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}por aqui que
+Dialogue: 0,0:01:58.54,0:01:58.98,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}eu vou estar
+Dialogue: 0,0:01:58.98,0:01:59.68,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}sempre falando
+Dialogue: 0,0:01:59.68,0:02:00.54,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}com você
+Dialogue: 0,0:02:00.54,0:02:01.18,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}te espero no
+Dialogue: 0,0:02:01.18,0:02:01.97,Cap,,0,0,0,,{\pos(540,1240)\fscx88\fscy88\t(0,90,\fscx100\fscy100)\fad(40,0)}próximo vídeo
