@@ -1,0 +1,129 @@
+export type Base = { id: string; createdAt?: string }
+
+export type Profile = Base & {
+  about: string
+  audience: string
+  pains: string
+  desires: string
+  voice: string
+  differentials: string
+  goal: string
+  frequency: string
+  weekly: Record<string, string>
+}
+
+export type Pillar = Base & {
+  name: string
+  color: string
+  description: string
+  examples: string
+  target: number // % ideal do conteúdo
+}
+
+export type PostStatus = 'ideia' | 'roteiro' | 'producao' | 'agendado' | 'publicado'
+
+export type Post = Base & {
+  title: string
+  date: string // YYYY-MM-DD (pode ficar vazio enquanto é só ideia)
+  time: string
+  platform: string
+  format: string
+  pillarId: string
+  status: PostStatus
+  scriptId: string
+  copyId: string
+  notes: string
+}
+
+export type Reminder = Base & {
+  title: string
+  date: string
+  time: string
+  done: boolean
+  notes: string
+}
+
+export type Script = Base & {
+  title: string
+  format: string
+  pillarId: string
+  status: 'rascunho' | 'pronto' | 'gravado'
+  hook: string
+  body: string
+  cta: string
+  notes: string
+}
+
+export type Copy = Base & {
+  title: string
+  pillarId: string
+  formula: string
+  text: string
+  cta: string
+  hashtags: string
+  status: 'rascunho' | 'pronta' | 'usada'
+}
+
+export type Idea = Base & {
+  title: string
+  description: string
+  links: string[]
+  pillarId: string
+  tags: string
+  status: 'nova' | 'em-uso' | 'usada'
+  favorite: boolean
+}
+
+export const PLATFORMS = ['Instagram', 'TikTok', 'YouTube', 'LinkedIn', 'Pinterest', 'Facebook', 'Blog', 'Outro']
+export const FORMATS = ['Reels', 'Carrossel', 'Post estático', 'Stories', 'Live', 'Vídeo longo', 'Artigo']
+
+export const POST_STATUS: { id: PostStatus; label: string; color: string }[] = [
+  { id: 'ideia', label: 'Ideia', color: '#B9AEA6' },
+  { id: 'roteiro', label: 'Em roteiro', color: '#D4A24C' },
+  { id: 'producao', label: 'Em produção', color: '#B08BBB' },
+  { id: 'agendado', label: 'Agendado', color: '#5F8CA3' },
+  { id: 'publicado', label: 'Publicado', color: '#7A8B6F' },
+]
+
+export const PILLAR_COLORS = ['#C8775A', '#7A8B6F', '#B08BBB', '#D4A24C', '#5F8CA3', '#C25B7A', '#8C7B6B', '#4E8C83']
+
+export const WEEKDAYS = [
+  { id: 'seg', label: 'Segunda' },
+  { id: 'ter', label: 'Terça' },
+  { id: 'qua', label: 'Quarta' },
+  { id: 'qui', label: 'Quinta' },
+  { id: 'sex', label: 'Sexta' },
+  { id: 'sab', label: 'Sábado' },
+  { id: 'dom', label: 'Domingo' },
+]
+
+export const DEFAULT_PILLARS: Omit<Pillar, 'id'>[] = [
+  {
+    name: 'Autoridade',
+    color: PILLAR_COLORS[0],
+    description: 'Mostra que você domina o assunto: ensina, explica, quebra mitos.',
+    examples: 'Dicas práticas, tutoriais, erros comuns, mitos x verdades',
+    target: 35,
+  },
+  {
+    name: 'Conexão',
+    color: PILLAR_COLORS[1],
+    description: 'Aproxima as pessoas de você: sua história, valores e rotina.',
+    examples: 'Bastidores, sua história, opiniões, dia a dia',
+    target: 30,
+  },
+  {
+    name: 'Desejo / Prova',
+    color: PILLAR_COLORS[2],
+    description: 'Mostra resultados e transformações para gerar desejo.',
+    examples: 'Depoimentos, antes e depois, resultados de clientes',
+    target: 20,
+  },
+  {
+    name: 'Venda',
+    color: PILLAR_COLORS[3],
+    description: 'Convida para comprar: apresenta o produto, oferta e próximos passos.',
+    examples: 'Apresentação do serviço, oferta, quebra de objeções, chamada para o direct',
+    target: 15,
+  },
+]
