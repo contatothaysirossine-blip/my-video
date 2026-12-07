@@ -1,52 +1,73 @@
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { auth, isDemo, type User } from './lib/store'
 import { DataProvider, useData } from './lib/data'
+import { applyTheme, BRAND } from './lib/theme'
 import { Icon, Logo, Modal, Field, Toaster, toast } from './components/ui'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Editorial from './pages/Editorial'
 import Planner from './pages/Planner'
-import Reminders from './pages/Reminders'
+import Reminders, { useReminderNotifications } from './pages/Reminders'
 import Scripts from './pages/Scripts'
 import Copys from './pages/Copys'
 import Ideas from './pages/Ideas'
-import { useReminderNotifications } from './pages/Reminders'
+import Assistant from './pages/Assistant'
+import Connectors from './pages/Connectors'
+import Appearance, { useAppearance } from './pages/Appearance'
 
-export type Tab = 'painel' | 'linha-editorial' | 'planejamento' | 'lembretes' | 'roteiros' | 'copys' | 'ideias'
+export type Tab =
+  | 'painel'
+  | 'linha-editorial'
+  | 'planejamento'
+  | 'lembretes'
+  | 'roteiros'
+  | 'copys'
+  | 'ideias'
+  | 'assistente'
+  | 'conectores'
+  | 'personalizar'
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
+const MAIN: { id: Tab; label: string; short?: string; icon: string }[] = [
   { id: 'painel', label: 'Painel', icon: 'home' },
-  { id: 'linha-editorial', label: 'Linha editorial', icon: 'compass' },
-  { id: 'planejamento', label: 'Planejamento', icon: 'calendar' },
+  { id: 'linha-editorial', label: 'Linha editorial', short: 'Linha', icon: 'compass' },
+  { id: 'planejamento', label: 'Planejamento', short: 'Agenda', icon: 'calendar' },
   { id: 'lembretes', label: 'Lembretes', icon: 'bell' },
   { id: 'roteiros', label: 'Roteiros', icon: 'film' },
   { id: 'copys', label: 'Copys', icon: 'pen' },
-  { id: 'ideias', label: 'Banco de ideias', icon: 'bulb' },
+  { id: 'ideias', label: 'Banco de ideias', short: 'Ideias', icon: 'bulb' },
+  { id: 'assistente', label: 'Assistente IA', short: 'IA', icon: 'sparkle' },
 ]
+const SETTINGS: { id: Tab; label: string; short?: string; icon: string }[] = [
+  { id: 'conectores', label: 'Conectores', icon: 'plug' },
+  { id: 'personalizar', label: 'Personalizar', short: 'Estilo', icon: 'palette' },
+]
+const ALL = [...MAIN, ...SETTINGS]
 
 const readTab = (): Tab => {
   const h = window.location.hash.replace('#/', '').replace('#', '') as Tab
-  return TABS.some((t) => t.id === h) ? h : 'painel'
+  return ALL.some((t) => t.id === h) ? h : 'painel'
 }
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null)
   const [ready, setReady] = useState(false)
-  const [recovery, setRecovery] = useState(false)
 
-  useEffect(() => {
-    auth.current().then((u) => {
-      setUser(u)
-      setReady(true)
-    })
-    return auth.onChange((u, e) => {
-      if (e === 'PASSWORD_RECOVERY') setRecovery(true)
-      setUser(u)
-    })
-  }, [])
+  useEffect(
+    () =>
+      auth.onChange((u) => {
+        setUser(u)
+        setReady(true)
+      }),
+    [],
+  )
 
-  if (!ready) return <div className="splash">Carregando…</div>
-  if (recovery) return <Login recovery onDone={() => setRecovery(false)} />
+  if (!ready)
+    return (
+      <div className="splash">
+        <Logo />
+      </div>
+    )
   if (!user) return <Login />
   return (
     <DataProvider user={user} key={user.id}>
@@ -56,23 +77,49 @@ export default function App() {
   )
 }
 
+/** Troca de aba com transição suave (View Transitions, quando o navegador suporta). */
+const smooth = (fn: () => void) => {
+  const d = document as Document & { startViewTransition?: (cb: () => void) => void }
+  if (d.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.startViewTransition(() => flushSync(fn))
+  else fn()
+}
+
 function Shell({ user }: { user: User }) {
   const [tab, setTab] = useState<Tab>(readTab)
   const [account, setAccount] = useState(false)
   const { loading, error } = useData()
+  const { theme } = useAppearance()
   useReminderNotifications()
 
+  // A aparência salva na conta segue a cliente em qualquer aparelho.
+  const themeKey = JSON.stringify(theme)
   useEffect(() => {
-    const onHash = () => setTab(readTab())
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    if (!loading) applyTheme(theme)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [themeKey, loading])
+
+  useEffect(() => {
+    const onPop = () => smooth(() => setTab(readTab()))
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
   }, [])
 
   const go = (t: Tab) => {
-    window.location.hash = `/${t}`
-    setTab(t)
+    if (t === tab) return
+    smooth(() => setTab(t))
+    history.pushState(null, '', `#/${t}`)
     window.scrollTo({ top: 0 })
   }
+
+  const NavItem = ({ t }: { t: (typeof ALL)[number] }) => (
+    <li>
+      <button className={tab === t.id ? 'active' : ''} onClick={() => go(t.id)} aria-current={tab === t.id ? 'page' : undefined}>
+        <Icon name={t.icon} />
+        <span className="nav-long">{t.label}</span>
+        <span className="nav-short">{t.short ?? t.label}</span>
+      </button>
+    </li>
+  )
 
   return (
     <div className="shell">
@@ -85,13 +132,12 @@ function Shell({ user }: { user: User }) {
           </div>
         </div>
         <ul className="nav">
-          {TABS.map((t) => (
-            <li key={t.id}>
-              <button className={tab === t.id ? 'active' : ''} onClick={() => go(t.id)} aria-current={tab === t.id ? 'page' : undefined}>
-                <Icon name={t.icon} />
-                <span>{t.label}</span>
-              </button>
-            </li>
+          {MAIN.map((t) => (
+            <NavItem key={t.id} t={t} />
+          ))}
+          <li className="nav-sep" aria-hidden="true" />
+          {SETTINGS.map((t) => (
+            <NavItem key={t.id} t={t} />
           ))}
         </ul>
         <div className="sidebar-foot">
@@ -102,6 +148,7 @@ function Shell({ user }: { user: User }) {
               <small>{isDemo ? 'Modo demonstração' : 'Minha conta'}</small>
             </span>
           </button>
+          <p className="gift">um presente {BRAND.name} ♡</p>
         </div>
       </nav>
 
@@ -114,7 +161,7 @@ function Shell({ user }: { user: User }) {
         ) : error ? (
           <div className="splash">{error}</div>
         ) : (
-          <>
+          <div className="view" key={tab}>
             {tab === 'painel' && <Dashboard go={go} />}
             {tab === 'linha-editorial' && <Editorial />}
             {tab === 'planejamento' && <Planner />}
@@ -122,7 +169,10 @@ function Shell({ user }: { user: User }) {
             {tab === 'roteiros' && <Scripts />}
             {tab === 'copys' && <Copys />}
             {tab === 'ideias' && <Ideas />}
-          </>
+            {tab === 'assistente' && <Assistant go={go} />}
+            {tab === 'conectores' && <Connectors />}
+            {tab === 'personalizar' && <Appearance />}
+          </div>
         )}
       </main>
 

@@ -85,7 +85,7 @@ export const POST_STATUS: { id: PostStatus; label: string; color: string }[] = [
   { id: 'publicado', label: 'Publicado', color: '#7A8B6F' },
 ]
 
-export const PILLAR_COLORS = ['#C8775A', '#7A8B6F', '#B08BBB', '#D4A24C', '#5F8CA3', '#C25B7A', '#8C7B6B', '#4E8C83']
+export const PILLAR_COLORS = ['#8C3A44', '#C29A2E', '#7A8B6F', '#B07CA8', '#5F8CA3', '#C8775A', '#8C7B6B', '#4E8C83']
 
 export const WEEKDAYS = [
   { id: 'seg', label: 'Segunda' },
@@ -127,3 +127,21 @@ export const DEFAULT_PILLARS: Omit<Pillar, 'id'>[] = [
     target: 15,
   },
 ]
+
+export type Cover = Base & {
+  image: string // foto da capa (data URL comprimida) — vazio usa o gradiente
+  gradient: string
+  posY: number // enquadramento vertical da foto (0–100)
+  overlay: number // escurecer a foto (0–80)
+  title: string
+  subtitle: string
+  handle: string
+  photo: string // foto de perfil (data URL)
+}
+
+export type Appearance = Base & {
+  accent: string
+  highlight: string
+  mode: 'claro' | 'creme' | 'escuro'
+  font: 'elegante' | 'classica' | 'delicada' | 'moderna'
+}

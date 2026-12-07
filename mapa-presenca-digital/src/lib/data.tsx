@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { db, type Row, type User } from './store'
+import { db, newId, type Row, type User } from './store'
 import { DEFAULT_PILLARS, type Base, type Profile } from './types'
+import { toast } from '../components/ui'
 
 type Ctx = {
   user: User
@@ -19,12 +20,21 @@ const clean = (data: Record<string, unknown>) => {
   return rest
 }
 
+const saveFailed = (e: unknown) => {
+  console.error(e)
+  toast('Não foi possível salvar. Verifique sua conexão.')
+}
+
 export function DataProvider({ user, children }: { user: User; children: ReactNode }) {
   const [rows, setRows] = useState<Row[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const rowsRef = useRef<Row[]>([])
-  rowsRef.current = rows
+
+  const commit = (next: Row[]) => {
+    rowsRef.current = next
+    setRows(next)
+  }
 
   useEffect(() => {
     let alive = true
@@ -33,12 +43,20 @@ export function DataProvider({ user, children }: { user: User; children: ReactNo
         let all = await db.all(user.id)
         // Primeiro acesso: cria o perfil e os pilares sugeridos
         if (!all.some((r) => r.collection === 'profile')) {
-          const created: Row[] = []
-          created.push(await db.insert(user.id, 'profile', { weekly: {} }))
-          for (const p of DEFAULT_PILLARS) created.push(await db.insert(user.id, 'pillars', p))
+          const now = Date.now()
+          const created: Row[] = [
+            { id: newId(), collection: 'profile', data: { weekly: {} }, created_at: new Date(now).toISOString() },
+            ...DEFAULT_PILLARS.map((p, i) => ({
+              id: newId(),
+              collection: 'pillars',
+              data: p as unknown as Record<string, unknown>,
+              created_at: new Date(now + i + 1).toISOString(),
+            })),
+          ]
+          await Promise.all(created.map((r) => db.insert(user.id, r)))
           all = [...all, ...created]
         }
-        if (alive) setRows(all)
+        if (alive) commit(all)
       } catch (e) {
         if (alive) setError('Não foi possível carregar seus dados. Verifique sua conexão.')
         console.error(e)
@@ -51,11 +69,12 @@ export function DataProvider({ user, children }: { user: User; children: ReactNo
     }
   }, [user.id])
 
+  // Tudo é otimista: a tela muda na hora e o salvamento acontece em segundo plano.
   const add = useCallback(
     async (collection: string, data: Record<string, unknown>) => {
-      const row = await db.insert(user.id, collection, clean(data))
-      rowsRef.current = [...rowsRef.current, row]
-      setRows(rowsRef.current)
+      const row: Row = { id: newId(), collection, data: clean(data), created_at: new Date().toISOString() }
+      commit([...rowsRef.current, row])
+      db.insert(user.id, row).catch(saveFailed)
       return row.id
     },
     [user.id],
@@ -66,18 +85,16 @@ export function DataProvider({ user, children }: { user: User; children: ReactNo
       const current = rowsRef.current.find((r) => r.id === id)
       if (!current) return
       const merged = { ...current.data, ...clean(patch) }
-      rowsRef.current = rowsRef.current.map((r) => (r.id === id ? { ...r, data: merged } : r))
-      setRows(rowsRef.current)
-      await db.update(user.id, id, merged)
+      commit(rowsRef.current.map((r) => (r.id === id ? { ...r, data: merged } : r)))
+      db.update(user.id, id, merged).catch(saveFailed)
     },
     [user.id],
   )
 
   const remove = useCallback(
     async (id: string) => {
-      rowsRef.current = rowsRef.current.filter((r) => r.id !== id)
-      setRows(rowsRef.current)
-      await db.remove(user.id, id)
+      commit(rowsRef.current.filter((r) => r.id !== id))
+      db.remove(user.id, id).catch(saveFailed)
     },
     [user.id],
   )
@@ -109,8 +126,15 @@ export function useCollection<T extends Base>(collection: string) {
   }
 }
 
+/** Documento único (perfil, capa, aparência): cria na primeira gravação. */
+export function useSingleton<T extends Base>(collection: string) {
+  const { items, add, update } = useCollection<T>(collection)
+  const item = items[0] as T | undefined
+  const save = (patch: Partial<T>) => (item ? update(item.id, patch) : add(patch).then(() => undefined))
+  return { item, save }
+}
+
 export function useProfile() {
-  const { items, update } = useCollection<Profile>('profile')
-  const profile = items[0]
-  return { profile, save: (patch: Partial<Profile>) => (profile ? update(profile.id, patch) : Promise.resolve()) }
+  const { item, save } = useSingleton<Profile>('profile')
+  return { profile: item, save }
 }

@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada cliente só lê e escreve dentro da própria pasta: users/{uid}/...
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Todo o resto é fechado (inclusive o controle de uso da IA, gravado só pelo servidor).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

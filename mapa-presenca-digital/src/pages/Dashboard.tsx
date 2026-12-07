@@ -7,6 +7,7 @@ import { Chip, Icon, PillarTag, toast } from '../components/ui'
 import { PostModal, emptyPost, statusOf } from './Planner'
 import { ReminderRow } from './Reminders'
 import { emptyIdea } from './Ideas'
+import Cover from '../components/Cover'
 
 export default function Dashboard({ go }: { go: (t: Tab) => void }) {
   const { user } = useData()
@@ -55,6 +56,7 @@ export default function Dashboard({ go }: { go: (t: Tab) => void }) {
 
   return (
     <div className="page dashboard">
+      <Cover />
       <header className="hello">
         <div>
           <p className="kicker">{fmtLong(now)}</p>

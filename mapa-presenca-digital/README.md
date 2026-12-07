@@ -1,6 +1,6 @@
 # Mapa de Presença Digital
 
-App web de presente para clientes: um painel simples e bonito para planejar a produção de conteúdo, mais fácil que o Notion. Cada cliente tem o próprio login e só vê os próprios dados.
+Um presente da **Unique** para as clientes: um painel bonito e simples para planejar a produção de conteúdo. É mais fácil que o Notion e tem inteligência artificial (Claude e ChatGPT) que já conhece a linha editorial de cada cliente. Cada cliente tem o próprio login e só vê os próprios dados.
 
 ![Painel](docs/painel.png)
 
@@ -8,15 +8,27 @@ App web de presente para clientes: um painel simples e bonito para planejar a pr
 
 | Aba | O que a cliente faz ali |
 | --- | --- |
-| **Painel** | Vê a semana, as próximas postagens, os lembretes do dia, o equilíbrio dos pilares no mês e o "hoje é dia de…". Também anota uma ideia rápida. |
-| **Linha editorial** | Preenche o posicionamento (quem é, público, dores, desejos, tom de voz, diferenciais, objetivo e frequência), os **pilares de conteúdo** com cor e % ideal, e o **ritmo da semana**. Tudo salva sozinho. |
-| **Planejamento** | Usa o calendário mensal (clica no dia para criar e arrasta para mudar a data), o quadro por etapas (Ideia → Em roteiro → Em produção → Agendado → Publicado) e a lista. Cada conteúdo pode ter roteiro, copy e lembrete ligados. |
-| **Lembretes** | Organiza os lembretes em atrasados, hoje, próximos 7 dias e concluídos. Com um botão, manda o lembrete para o **Google Agenda**, que avisa no celular. Também tem aviso do navegador. |
-| **Roteiros** | Escreve gancho, desenvolvimento, CTA e notas de gravação. Tem 5 modelos prontos (Reels educativo, história, carrossel, sequência de stories, mito x verdade) e um botão para copiar o roteiro. |
-| **Copys** | Escreve legendas com fórmulas (AIDA, PAS, Storytelling, Lista, Venda direta), com contador de caracteres do Instagram e botão para copiar com CTA e hashtags. |
-| **Banco de ideias** | Captura rápida: escreve ou cola um link e aperta Enter. Tem links de inspiração, favoritas, etiquetas e filtros. Uma ideia vira **roteiro** ou entra no **planejamento** com um clique. |
+| **Painel** | Vê a **capa** dela, a semana, as próximas postagens, os lembretes do dia e o equilíbrio dos pilares, e guarda uma ideia rápida. |
+| **Linha editorial** | Preenche o posicionamento, os pilares (com cor e % ideal) e o ritmo da semana. Tudo salva sozinho. |
+| **Planejamento** | Usa o calendário do mês (arrasta para mudar a data), o quadro por etapas (Ideia → Publicado) e a lista. |
+| **Lembretes** | Vê os lembretes atrasados, de hoje e dos próximos dias, com botão para o **Google Agenda**, que avisa no celular. |
+| **Roteiros** | Escreve gancho, desenvolvimento e CTA. Tem 5 modelos prontos e o botão **✨ Escrever com IA**. |
+| **Copys** | Usa fórmulas (AIDA, PAS, Storytelling…), contador do Instagram, **✨ Escrever legenda com IA** e botão de copiar. |
+| **Banco de ideias** | Captura ideias e links de inspiração e usa **✨ Gerar com IA**. Uma ideia vira roteiro ou post com um clique. |
+| **Assistente IA** | Gera 10 ideias (vão para o banco), planeja a semana (os posts entram no calendário), escreve ganchos, roteiros, legendas e bio, e aceita pedidos livres. |
+| **Conectores** | Conecta o **Claude** e o **ChatGPT**: com a IA incluída pela Unique ou com a chave própria da cliente. |
+| **Personalizar** | Edita a **capa** (foto ou gradiente, título, frase, @ e foto de perfil) e escolhe as **cores**, o fundo (claro, creme ou escuro) e a fonte dos títulos. |
 
-Funciona no computador e no celular (no celular, o menu fica embaixo).
+<p>
+<img src="docs/personalizar.png" width="49%" alt="Personalizar" />
+<img src="docs/assistente.png" width="49%" alt="Assistente IA" />
+</p>
+<p>
+<img src="docs/modo-escuro.png" width="49%" alt="Modo escuro" />
+<img src="docs/celular.png" width="22%" alt="Celular" />
+</p>
+
+**Cores da Unique:** marsala `#8C3A44`, amarelo manteiga `#F3E2A0`, branco e preto. Elas ficam em `src/lib/theme.ts` (objeto `BRAND`) e são o padrão de toda cliente nova. A cliente pode mudar para a paleta que preferir em *Personalizar*, e a escolha fica salva na conta dela, em qualquer aparelho.
 
 ## Testar agora (modo demonstração)
 
@@ -26,52 +38,62 @@ npm install
 npm run dev
 ```
 
-Abra o endereço que aparecer no terminal e clique em **"Criar acesso de teste"**. Sem o Supabase configurado, os dados ficam salvos só naquele navegador. Esse modo serve para você conhecer o app.
+Clique em **"Criar acesso de teste"**. Sem o Firebase configurado, os dados ficam só naquele navegador.
 
-## Colocar no ar com um acesso para cada cliente
+## Colocar no ar com Firebase
 
-Para isso você usa o **Supabase**, que guarda os logins e os dados (o plano gratuito atende bem), e a **Netlify** ou a Vercel, que publicam o site (também grátis).
+### 1. Projeto e login
 
-### 1. Criar o banco (Supabase)
+1. No [console do Firebase](https://console.firebase.google.com), crie (ou abra) o projeto.
+2. Em **Configurações do projeto → Seus apps**, adicione um app **Web** e copie os valores de configuração.
+3. Copie `.env.example` para `.env` e preencha `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` e `VITE_FIREBASE_APP_ID`.
+4. Em **Authentication → Método de login**, ative **E-mail/senha**.
+5. Em **Firestore Database**, crie o banco no **modo de produção**.
 
-1. Crie uma conta em [supabase.com](https://supabase.com) e depois um **New project**.
-2. Vá em **SQL Editor**, cole todo o conteúdo do arquivo [`supabase/schema.sql`](supabase/schema.sql) e clique em **Run**.
-   Isso cria a tabela e as regras de segurança que fazem cada cliente enxergar só os próprios dados.
-3. Vá em **Authentication → Sign In / Providers** e **desative "Allow new users to sign up"**.
-   Assim só entra quem você cadastrar.
-4. Em **Project Settings → API**, copie a **Project URL** e a chave **anon public**.
+### 2. Publicar
 
-### 2. Publicar o site (Netlify)
+```bash
+npm install -g firebase-tools
+firebase login
+firebase use --add        # escolha o projeto
+npm run deploy            # gera o site e publica hosting, regras do banco e a função de IA
+```
 
-1. Em [netlify.com](https://netlify.com), clique em **Add new site → Import from Git** e escolha este repositório.
-2. Em **Base directory**, coloque `mapa-presenca-digital`. O build e a pasta de publicação já vêm do `netlify.toml`.
-3. Em **Environment variables**, adicione:
-   - `VITE_SUPABASE_URL`: a Project URL
-   - `VITE_SUPABASE_ANON_KEY`: a chave anon public
-4. Publique. Depois, no Supabase, vá em **Authentication → URL Configuration** e coloque o endereço do site em **Site URL**. Isso faz os e-mails de recuperação de senha apontarem para o seu app.
+As regras em `firestore.rules` garantem que **cada cliente só lê e escreve os próprios dados**.
+
+Se ainda não for usar a IA incluída pela Unique (passo 4), publique só o site e as regras com `npm run build && firebase deploy --only hosting,firestore` e deixe `VITE_AI_PROXY_URL` vazio no `.env`.
 
 ### 3. Criar o acesso de cada cliente
 
-No Supabase, vá em **Authentication → Users → Add user** e escolha uma das opções:
+Em **Authentication → Users → Adicionar usuário**, coloque o e-mail da cliente e uma senha provisória. Mande para ela o link do site com o login e a senha. No app, em **Minha conta** (clique no nome dela), ela troca a senha e coloca o nome. Se esquecer a senha, ela usa "Esqueci minha senha" na tela de login.
 
-- **Create new user**: você define o e-mail e uma senha provisória e marca *Auto Confirm User*. Depois manda o link do app com o login e a senha para a cliente. Ela troca a senha em **Minha conta**.
-- **Send invitation**: a cliente recebe um e-mail de convite. Ao clicar, ela entra no app e pode definir a senha em **Minha conta**.
+O app não tem tela de cadastro, então só entra quem você criar.
 
-Para o app chamar a cliente pelo nome, edite o usuário e coloque em *User Metadata*: `{"name": "Juliana"}`. Ela também pode mudar o nome em **Minha conta**.
+### 4. IA: Claude e ChatGPT
 
-No primeiro acesso, o app já cria 4 pilares sugeridos (Autoridade, Conexão, Desejo/Prova e Venda), que ela pode editar.
+Existem duas formas, e dá para usar as duas juntas.
 
-Se a cliente esquecer a senha, ela clica em **"Esqueci minha senha"** na tela de login.
+**A) IA incluída pela Unique (recomendado para presente).** A cliente não precisa de conta nem de chave: ela usa as chaves da Unique, que ficam guardadas como segredos no Firebase e nunca aparecem no navegador. Essa forma exige o **plano Blaze** do Firebase, por causa da Cloud Function.
+
+```bash
+cd functions && npm install && cd ..
+firebase functions:secrets:set ANTHROPIC_API_KEY   # chave do Claude (console.anthropic.com)
+firebase functions:secrets:set OPENAI_API_KEY      # chave do ChatGPT (platform.openai.com)
+```
+
+- Se for oferecer só uma das IAs, preencha a outra chave com `nao-usar` e ajuste `VITE_AI_PROXY_PROVIDERS` no `.env` (ex.: `claude`).
+- Cada cliente tem um **limite diário** de 60 pedidos por padrão, para controlar o custo. Para mudar, crie `functions/.env` com `AI_DAILY_LIMIT=100`.
+- Os modelos padrão são o `claude-opus-5-5` e o `gpt-6.2-sol`. Para trocar, use `CLAUDE_MODEL=` e `OPENAI_MODEL=` no mesmo `functions/.env`. Confira o nome atual do modelo do ChatGPT na página de modelos da OpenAI, porque ele muda com frequência.
+
+**B) Chave própria da cliente.** Em **Conectores**, a cliente cola a chave dela do Claude e/ou do ChatGPT. A chave fica salva só no aparelho dela e o pedido vai direto para a Anthropic/OpenAI, sem passar pelos seus servidores.
+
+O assistente sempre envia para a IA a linha editorial da cliente (posicionamento, público, dores, tom de voz e pilares). Por isso as respostas saem no jeito dela.
 
 ## Estrutura técnica
 
-- React + TypeScript + Vite, sem outras dependências de interface.
-- `src/lib/store.ts`: login e dados. Usa o Supabase quando as variáveis existem; sem elas, usa o modo demonstração com `localStorage`.
-- Os dados ficam numa única tabela `items` (`collection` + `data` em JSON), protegida por Row Level Security.
-- `src/pages/`: uma página por aba.
-- `src/styles.css`: identidade visual (Fraunces + Inter, tons terracota). Para mudar as cores, edite as variáveis no topo do arquivo.
-
-```bash
-npm run build    # gera a pasta dist/
-npm run preview  # testa a versão de produção
-```
+- React + TypeScript + Vite. Firebase Auth e Firestore, com cache offline: o app abre instantâneo e salva em segundo plano.
+- `src/lib/store.ts`: login e dados (Firestore em `users/{uid}/items`). Sem configuração, usa o modo demonstração.
+- `src/lib/ai.ts`: os conectores do Claude (SDK oficial da Anthropic) e do ChatGPT (SDK oficial da OpenAI), mais a chamada para a função da Unique. Os SDKs só são carregados quando a cliente usa a IA.
+- `src/lib/theme.ts`: as cores da Unique, as paletas prontas, as fontes e o modo escuro. `src/styles.css` deriva todas as outras cores das cores base.
+- `src/components/Cover.tsx`: a capa editável. As fotos são comprimidas no próprio aparelho, então não é preciso Firebase Storage.
+- `functions/index.js`: a Cloud Function `ai`, que verifica o login, aplica o limite diário e chama o Claude ou o ChatGPT.

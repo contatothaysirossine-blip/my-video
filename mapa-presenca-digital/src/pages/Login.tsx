@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { auth, isDemo } from '../lib/store'
 import { Logo } from '../components/ui'
+import { BRAND } from '../lib/theme'
 
-type Mode = 'login' | 'signup' | 'forgot' | 'newPassword'
+type Mode = 'login' | 'signup' | 'forgot'
 
-export default function Login({ recovery = false, onDone }: { recovery?: boolean; onDone?: () => void }) {
-  const [mode, setMode] = useState<Mode>(recovery ? 'newPassword' : 'login')
+export default function Login() {
+  const [mode, setMode] = useState<Mode>('login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -28,11 +29,6 @@ export default function Login({ recovery = false, onDone }: { recovery?: boolean
         await auth.resetPassword(email)
         setInfo('Pronto! Enviamos um link para o seu e-mail para criar uma nova senha.')
       }
-      if (mode === 'newPassword') {
-        if (password.length < 6) throw new Error('A senha precisa ter pelo menos 6 caracteres.')
-        await auth.updatePassword(password)
-        onDone?.()
-      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Algo deu errado. Tente novamente.')
     } finally {
@@ -44,7 +40,6 @@ export default function Login({ recovery = false, onDone }: { recovery?: boolean
     login: 'Que bom te ver por aqui',
     signup: 'Criar acesso de teste',
     forgot: 'Recuperar senha',
-    newPassword: 'Crie sua nova senha',
   }
 
   return (
@@ -61,7 +56,9 @@ export default function Login({ recovery = false, onDone }: { recovery?: boolean
           <li>Calendário de conteúdo</li>
           <li>Roteiros e copys organizados</li>
           <li>Banco de ideias com inspirações</li>
+          <li>Assistente com Claude e ChatGPT</li>
         </ul>
+        <p className="login-gift">Um presente da {BRAND.name} para você ♡</p>
       </aside>
 
       <main className="login-panel">
@@ -76,16 +73,14 @@ export default function Login({ recovery = false, onDone }: { recovery?: boolean
             </label>
           )}
 
-          {mode !== 'newPassword' && (
-            <label className="field">
-              <span className="field-label">E-mail</span>
-              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" autoComplete="email" />
-            </label>
-          )}
+          <label className="field">
+            <span className="field-label">E-mail</span>
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" autoComplete="email" />
+          </label>
 
           {mode !== 'forgot' && (
             <label className="field">
-              <span className="field-label">{mode === 'newPassword' ? 'Nova senha' : 'Senha'}</span>
+              <span className="field-label">Senha</span>
               <input
                 type="password"
                 required
@@ -101,7 +96,7 @@ export default function Login({ recovery = false, onDone }: { recovery?: boolean
           {info && <p className="form-info">{info}</p>}
 
           <button className="btn btn-primary btn-block" disabled={busy}>
-            {busy ? 'Aguarde…' : mode === 'login' ? 'Entrar' : mode === 'signup' ? 'Criar e entrar' : mode === 'forgot' ? 'Enviar link' : 'Salvar senha'}
+            {busy ? 'Aguarde…' : mode === 'login' ? 'Entrar' : mode === 'signup' ? 'Criar e entrar' : 'Enviar link'}
           </button>
 
           <div className="login-links">
@@ -124,7 +119,7 @@ export default function Login({ recovery = false, onDone }: { recovery?: boolean
 
           {isDemo && (
             <p className="demo-note">
-              Modo demonstração: os dados ficam salvos apenas neste navegador. Conecte o Supabase para dar um acesso individual a cada cliente.
+              Modo demonstração: os dados ficam salvos apenas neste navegador. Conecte o Firebase para dar um acesso individual a cada cliente.
             </p>
           )}
         </form>

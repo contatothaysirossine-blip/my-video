@@ -65,3 +65,30 @@ export const matches = (q: string, ...fields: (string | undefined)[]) => {
   const n = q.toLowerCase()
   return fields.some((f) => f?.toLowerCase().includes(n))
 }
+
+/** Reduz e comprime a imagem no próprio aparelho (a capa fica leve e não precisa de Storage). */
+export async function compressImage(file: File, maxSide: number, maxBytes = 650_000): Promise<string> {
+  const url = URL.createObjectURL(file)
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const i = new Image()
+      i.onload = () => resolve(i)
+      i.onerror = () => reject(new Error('Não foi possível ler essa imagem.'))
+      i.src = url
+    })
+    const scale = Math.min(1, maxSide / Math.max(img.width, img.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(img.width * scale)
+    canvas.height = Math.round(img.height * scale)
+    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
+    let quality = 0.85
+    let data = canvas.toDataURL('image/jpeg', quality)
+    while (data.length > maxBytes && quality > 0.4) {
+      quality -= 0.1
+      data = canvas.toDataURL('image/jpeg', quality)
+    }
+    return data
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}

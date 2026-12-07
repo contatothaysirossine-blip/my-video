@@ -6,10 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -p . && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "npm run build && firebase deploy"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.0",
+    "@anthropic-ai/sdk": "^1.17.0",
+    "firebase": "^13.4.0",
+    "openai": "^7.71.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

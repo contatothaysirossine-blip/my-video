@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useCollection } from '../lib/data'
 import type { Copy } from '../lib/types'
 import { copyText, matches } from '../lib/utils'
+import { useAI } from '../lib/useAI'
 import { Chip, Empty, Field, Icon, Modal, PageHead, PillarSelect, PillarTag, SearchBox, Select, confirmDelete, toast } from '../components/ui'
 
 const STATUS = [
@@ -119,6 +120,26 @@ function CopyModal({ copy, onClose }: { copy: Partial<Copy>; onClose: () => void
   const set = (p: Partial<Copy>) => setForm((f) => ({ ...f, ...p }))
   const isNew = !copy.id
   const length = full(form).length
+  const ai = useAI()
+  const [writing, setWriting] = useState(false)
+
+  const writeWithAI = async () => {
+    if (!form.title?.trim()) return toast('Escreva primeiro sobre o que é a legenda (no título).')
+    if (form.text && !window.confirm('A IA vai substituir a legenda atual. Continuar?')) return
+    setWriting(true)
+    try {
+      const f = FORMULAS.find((x) => x.name === form.formula)
+      const r = await ai.runJSON<{ text: string; cta: string; hashtags: string }>(
+        `Escreva uma legenda de Instagram sobre "${form.title}"${f ? ` usando a fórmula ${f.name} (${f.tip}), sem escrever os nomes das etapas` : ''}. Primeira linha forte, parágrafos curtos. Formato JSON: {"text": "legenda sem a chamada final e sem hashtags", "cta": "chamada para ação", "hashtags": "8 hashtags separadas por espaço"}.`,
+      )
+      set({ text: r.text, cta: r.cta, hashtags: r.hashtags })
+      toast('Legenda escrita pela IA ✓ Revise e ajuste do seu jeito.')
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'A IA não respondeu.')
+    } finally {
+      setWriting(false)
+    }
+  }
 
   const applyFormula = (name: string) => {
     const f = FORMULAS.find((x) => x.name === name)
@@ -169,6 +190,11 @@ function CopyModal({ copy, onClose }: { copy: Partial<Copy>; onClose: () => void
         <Field label="Título (só para você)" full>
           <input autoFocus value={form.title} onChange={(e) => set({ title: e.target.value })} placeholder="Ex.: Legenda Reels erros comuns" />
         </Field>
+        {ai.ready && (
+          <button type="button" className="btn btn-ai field-full" onClick={writeWithAI} disabled={writing}>
+            <Icon name="sparkle" size={16} /> {writing ? 'Escrevendo sua legenda…' : 'Escrever legenda com IA'}
+          </button>
+        )}
         <Field label="Fórmula" hint={FORMULAS.find((f) => f.name === form.formula)?.tip}>
           <Select value={form.formula || ''} onChange={applyFormula} placeholder="Texto livre" options={FORMULAS.map((f) => ({ value: f.name, label: f.name }))} />
         </Field>

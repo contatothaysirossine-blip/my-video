@@ -57,6 +57,25 @@ const paths: Record<string, ReactNode> = {
   grid: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
   columns: <path d="M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z" />,
   external: <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />,
+  image: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="9" cy="10" r="2" />
+      <path d="m21 16-5-5-9 9" />
+    </>
+  ),
+  upload: <path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4" />,
+  sparkle: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />,
+  chat: <path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5" />,
+  send: <path d="M4 12 20 4l-6 16-3-7zM11 13l9-9" />,
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+  palette: <path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-1.8 0-1.2-1-1.6-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01" />,
+  plug: <path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5" />,
 }
 
 export function Icon({ name, size = 18 }: { name: keyof typeof paths | string; size?: number }) {
@@ -177,7 +196,7 @@ export function PillarTag({ id }: { id: string }) {
   const p = items.find((x) => x.id === id)
   if (!p) return null
   return (
-    <span className="tag" style={{ background: `${p.color}22`, color: p.color }}>
+    <span className="tag" style={{ background: `color-mix(in srgb, ${p.color} 14%, transparent)`, color: p.color }}>
       <i className="dot" style={{ background: p.color }} />
       {p.name}
     </span>
@@ -186,7 +205,7 @@ export function PillarTag({ id }: { id: string }) {
 
 export function Chip({ children, color = '#8A7F78' }: { children: ReactNode; color?: string }) {
   return (
-    <span className="tag" style={{ background: `${color}1f`, color }}>
+    <span className="tag" style={{ background: `color-mix(in srgb, ${color} 13%, transparent)`, color }}>
       {children}
     </span>
   )

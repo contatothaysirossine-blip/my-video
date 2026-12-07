@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useCollection } from '../lib/data'
 import { FORMATS, type Script } from '../lib/types'
 import { copyText, matches } from '../lib/utils'
+import { useAI } from '../lib/useAI'
 import { Chip, Empty, Field, Icon, Modal, PageHead, PillarSelect, PillarTag, SearchBox, Select, confirmDelete, toast } from '../components/ui'
 
 const STATUS = [
@@ -121,6 +122,25 @@ export function ScriptModal({ script, onClose }: { script: Partial<Script>; onCl
   const [form, setForm] = useState(script)
   const set = (p: Partial<Script>) => setForm((f) => ({ ...f, ...p }))
   const isNew = !script.id
+  const ai = useAI()
+  const [writing, setWriting] = useState(false)
+
+  const writeWithAI = async () => {
+    if (!form.title?.trim()) return toast('Escreva primeiro o título/tema do roteiro.')
+    if ((form.hook || form.body) && !window.confirm('A IA vai substituir o gancho, o desenvolvimento e o CTA. Continuar?')) return
+    setWriting(true)
+    try {
+      const r = await ai.runJSON<{ hook: string; body: string; cta: string; notes?: string }>(
+        `Escreva um roteiro de ${form.format || 'Reels'} sobre "${form.title}". Formato JSON: {"hook": "gancho dos primeiros 3 segundos", "body": "desenvolvimento em tópicos/cenas, separados por quebras de linha", "cta": "chamada para ação", "notes": "dicas de gravação curtas"}.`,
+      )
+      set({ hook: r.hook, body: r.body, cta: r.cta, notes: r.notes || form.notes })
+      toast('Roteiro escrito pela IA ✓ Revise e ajuste do seu jeito.')
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'A IA não respondeu.')
+    } finally {
+      setWriting(false)
+    }
+  }
 
   const applyTemplate = (name: string) => {
     const t = SCRIPT_TEMPLATES.find((x) => x.name === name)
@@ -171,6 +191,11 @@ export function ScriptModal({ script, onClose }: { script: Partial<Script>; onCl
         <Field label="Título" full>
           <input autoFocus value={form.title} onChange={(e) => set({ title: e.target.value })} placeholder="Sobre o que é esse vídeo?" />
         </Field>
+        {ai.ready && (
+          <button type="button" className="btn btn-ai field-full" onClick={writeWithAI} disabled={writing}>
+            <Icon name="sparkle" size={16} /> {writing ? 'Escrevendo seu roteiro…' : 'Escrever com IA a partir do título'}
+          </button>
+        )}
         <Field label="Usar um modelo">
           <Select value="" onChange={applyTemplate} placeholder="Escolher modelo…" options={SCRIPT_TEMPLATES.map((t) => ({ value: t.name, label: t.name }))} />
         </Field>
