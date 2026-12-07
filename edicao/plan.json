@@ -4,251 +4,323 @@
   "b": 3.7,
   "z": 1.12,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 3.7,
   "b": 5.8,
   "z": 1.2,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": true
  },
  {
   "a": 6.433333333333334,
   "b": 8.233333333333333,
   "z": 1.08,
   "card": false,
-  "bw": true
+  "bw": true,
+  "img": null,
+  "settle": false
  },
  {
   "a": 8.233333333333333,
   "b": 14.1,
-  "z": 1.32,
+  "z": 1.12,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": "abraco",
+  "settle": false
  },
  {
   "a": 14.433333333333334,
   "b": 15.933333333333334,
   "z": 1.0,
   "card": false,
-  "bw": true
+  "bw": true,
+  "img": null,
+  "settle": false
  },
  {
   "a": 16.166666666666668,
   "b": 20.1,
   "z": 1.2,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 20.1,
   "b": 24.066666666666666,
   "z": 1.08,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 26.833333333333332,
   "b": 29.166666666666668,
   "z": 1.32,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": true
  },
  {
   "a": 29.166666666666668,
   "b": 32.733333333333334,
   "z": 1.0,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 32.733333333333334,
   "b": 35.333333333333336,
   "z": 1.2,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 35.333333333333336,
   "b": 40.93333333333333,
   "z": 1.08,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": true
  },
  {
   "a": 40.93333333333333,
   "b": 44.666666666666664,
-  "z": 1.32,
+  "z": 1.12,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": "presentes",
+  "settle": false
  },
  {
   "a": 44.666666666666664,
   "b": 47.2,
   "z": 1.0,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 47.2,
   "b": 50.36666666666667,
-  "z": 1.2,
+  "z": 1.12,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": "brinde",
+  "settle": false
  },
  {
   "a": 50.36666666666667,
   "b": 52.4,
   "z": 1.08,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 52.6,
   "b": 55.3,
   "z": 1.32,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 55.3,
   "b": 59.63333333333333,
   "z": 1.0,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": true
  },
  {
   "a": 61.233333333333334,
   "b": 64.9,
   "z": 1.0,
   "card": true,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 64.9,
   "b": 69.66666666666667,
   "z": 1.2,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 69.8,
   "b": 74.16666666666667,
-  "z": 1.08,
+  "z": 1.12,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": "conversa",
+  "settle": false
  },
  {
   "a": 74.16666666666667,
   "b": 77.76666666666667,
   "z": 1.32,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 77.76666666666667,
   "b": 81.46666666666667,
   "z": 1.0,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 81.46666666666667,
   "b": 84.13333333333334,
   "z": 1.2,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": true
  },
  {
   "a": 84.13333333333334,
   "b": 87.66666666666667,
   "z": 1.08,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 87.66666666666667,
   "b": 91.03333333333333,
   "z": 1.32,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 91.03333333333333,
   "b": 93.73333333333333,
   "z": 1.0,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": true
  },
  {
   "a": 93.73333333333333,
   "b": 97.8,
   "z": 1.2,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 97.93333333333334,
   "b": 99.86666666666666,
   "z": 1.08,
   "card": false,
-  "bw": true
+  "bw": true,
+  "img": null,
+  "settle": false
  },
  {
   "a": 100.06666666666666,
   "b": 100.66666666666667,
   "z": 1.32,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": true
  },
  {
   "a": 101.03333333333333,
   "b": 105.63333333333334,
   "z": 1.0,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 105.63333333333334,
   "b": 109.06666666666666,
   "z": 1.2,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 109.06666666666666,
   "b": 111.96666666666667,
   "z": 1.08,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": true
  },
  {
   "a": 111.96666666666667,
   "b": 117.86666666666666,
-  "z": 1.32,
+  "z": 1.12,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": "lareira",
+  "settle": false
  },
  {
   "a": 118.33333333333333,
   "b": 125.06666666666666,
   "z": 1.0,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  },
  {
   "a": 125.06666666666666,
   "b": 128.53333333333333,
   "z": 1.2,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": true
  },
  {
   "a": 128.53333333333333,
   "b": 131.63333333333333,
   "z": 1.08,
   "card": false,
-  "bw": false
+  "bw": false,
+  "img": null,
+  "settle": false
  }
 ]

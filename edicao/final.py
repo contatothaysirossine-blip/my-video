@@ -38,11 +38,11 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Inter,70,&H00FFFFFF,&H00FFFFFF,&H90000000,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,5,40,40,0,1
-Style: HookA,Inter,60,&H00FFFFFF,&H00FFFFFF,&H80000000,&H00000000,-1,0,0,0,100,100,1,0,1,2.5,0,5,40,40,0,1
-Style: HookB,Liberation Serif,104,&H00FFFFFF,&H00FFFFFF,&H80000000,&H00000000,0,-1,0,0,100,100,0,0,1,3,0,5,20,20,0,1
-Style: CardA,Inter,58,&H00403A35,&H00403A35,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,5,40,40,0,1
-Style: CardB,Inter,170,&H00201C1A,&H00201C1A,&H00000000,&H00000000,-1,0,0,0,100,100,-4,0,1,0,0,5,20,20,0,1
+Style: Cap,Inter,70,&H00FFFFFF,&H00FFFFFF,&H90401C4A,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,5,40,40,0,1
+Style: HookA,Inter,60,&H00FFFFFF,&H00FFFFFF,&H80401C4A,&H00000000,-1,0,0,0,100,100,1,0,1,2.5,0,5,40,40,0,1
+Style: HookB,Liberation Serif,104,&H00FFFFFF,&H00FFFFFF,&H80401C4A,&H00000000,0,-1,0,0,100,100,0,0,1,3,0,5,20,20,0,1
+Style: CardA,Inter,58,&H00623B6E,&H00623B6E,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,5,40,40,0,1
+Style: CardB,Inter,170,&H00401C4A,&H00401C4A,&H00000000,&H00000000,-1,0,0,0,100,100,-4,0,1,0,0,5,20,20,0,1
 Style: Box,Inter,10,&H00000000,&H00000000,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 Style: End,Inter,60,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,1,0,1,0,0,5,40,40,0,1
 Style: EndB,Liberation Serif,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,-1,0,0,100,100,0,0,1,0,0,5,20,20,0,1
@@ -63,9 +63,7 @@ ev.append(f"Dialogue: 2,{ts(c0+0.35)},{ts(c1-0.1)},CardB,,0,0,0,,{{\\pos(540,365
 
 # outro: speech ends ~129.9 in source
 o0, _ = m(129.75)
-ev.append(f"Dialogue: 1,{ts(o0)},{ts(TOTAL)},Box,,0,0,0,,{{\\pos(0,0)\\1a&HFF&\\t(0,600,\\1a&H50&)\\p1}}m 0 0 l 1080 0 1080 1920 0 1920{{\\p0}}")
-ev.append(f"Dialogue: 2,{ts(o0+0.35)},{ts(TOTAL)},End,,0,0,0,,{{\\pos(540,880)\\fad(400,0)}}Siga para mais")
-ev.append(f"Dialogue: 2,{ts(o0+0.55)},{ts(TOTAL)},EndB,,0,0,0,,{{\\pos(540,985)\\fad(450,0)}}dicas de casamento")
+TOTAL = min(TOTAL, o0 + 1.0)
 
 # word captions
 ws = []
@@ -93,7 +91,7 @@ for k, c in enumerate(chunks):
     txt = " ".join(x["w"] for x in c)
     txt = re.sub(r"[,.!]+$", "", txt).replace("discursões", "discussões").lower()
     txt = txt.replace("x", "X") if txt.endswith(" x") else txt
-    ev.append(f"Dialogue: 0,{ts(s)},{ts(e)},Cap,,0,0,0,,{{\\pos(540,1240)\\fscx88\\fscy88\\t(0,90,\\fscx100\\fscy100)\\fad(40,0)}}{txt}")
+    ev.append(f"Dialogue: 0,{ts(s)},{ts(e)},Cap,,0,0,0,,{{\\pos(540,{904 if plan[c[0]["i"]].get("img") else 1240})\\fscx88\\fscy88\\t(0,90,\\fscx100\\fscy100)\\fad(40,0)}}{txt}")
 open(f"{D}/subs.ass", "w").write(hdr + "\n".join(ev) + "\n")
 
 # ---------- filter graph
@@ -120,7 +118,7 @@ out = f"/home/user/my-video/video_editado.mp4"
 cmd = ["ffmpeg", "-v", "error", "-stats", "-y"] + inputs + ["-filter_complex", ";".join(fc), "-map", "[vo]", "-map", "[ao]",
        "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", "30",
        "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
-       "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-movflags", "+faststart", out]
+       "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-movflags", "+faststart", "-t", f"{TOTAL:.3f}", out]
 print("total", TOTAL, "blocks", [len(x) for x in blocks], "diss", sorted(diss))
 if "--dry" not in sys.argv:
     subprocess.run(cmd, check=True)
