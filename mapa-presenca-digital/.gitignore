@@ -7,3 +7,4 @@ functions/.env
 .netlify
 *-debug.log
 *.tsbuildinfo
+conector/.wrangler

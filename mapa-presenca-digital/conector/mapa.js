@@ -2,10 +2,10 @@
  * Ferramentas do conector: o Claude da cliente lê e preenche o Mapa de Presença Digital dela.
  * Os dados ficam em users/{uid}/items/{id} → { collection, data, created_at } (o mesmo formato do app).
  */
-import { readFileSync } from 'node:fs'
 import { z } from 'zod'
+import BRAND from './brand-sections.json'
 
-const { sections: SECTIONS, archetypes: ARCHETYPES } = JSON.parse(readFileSync(new URL('./brand-sections.json', import.meta.url), 'utf8'))
+const { sections: SECTIONS, archetypes: ARCHETYPES } = BRAND
 const collectionOf = (s) => s.collection || `brand_${s.id}`
 
 const FORMATS = ['Reels', 'Carrossel', 'Post estático', 'Stories', 'Live', 'Vídeo longo', 'Artigo']

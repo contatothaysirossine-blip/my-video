@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mapa-conector",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "account_id": "b607f8fafb374b21cc2bd896f260d994",
+  "vars": {
+    "FIREBASE_PROJECT_ID": "mapa-presenca-digital",
+    "FIREBASE_API_KEY": "AIzaSyDLUbtSSUcLv3_e8L53jvfqFYeEc_Rq6Jk",
+    "CONECTOR_EMAIL": "conector@mapa-presenca-digital.web.app"
+  }
+  // Segredo (painel do Cloudflare → mapa-conector → Configurações → Variáveis e segredos): CONECTOR_SENHA
+}

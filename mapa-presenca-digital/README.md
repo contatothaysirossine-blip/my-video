@@ -129,14 +129,18 @@ A aba **Manual do mapa** (grupo Geral) traz o passo a passo de cada aba, com bus
 
 Cada cliente conecta o mapa ao **próprio Claude**, e o Claude lê e preenche as abas.
 
-- **No app:** Ajustes → **Conectar ao Claude** → *Gerar link do conector*. O link (`https://mapa-presenca-digital.web.app/mcp/mpd_…`) aparece uma única vez.
+- **No app:** Ajustes → **Conectar ao Claude** → *Gerar link do conector*. O link (`https://mapa-conector.mapa-presenca-digital.workers.dev/mcp/mpd_…`) aparece uma única vez.
 - **No Claude:** Configurações → Conectores → *Adicionar conector personalizado* → colar o link.
+- **Onde roda:** no Cloudflare Workers (plano gratuito, sem cartão). O código fica em `conector/`:
+  - `worker.js` é o servidor MCP.
+  - `mapa.js` tem as 22 ferramentas.
+  - `firestore-rest.js` acessa o Firestore pela API REST.
+- **Acesso ao banco:** o worker entra no Firebase com a conta de serviço `conector@mapa-presenca-digital.web.app`, marcada com a custom claim `servico: true`.
+  - A senha dessa conta é o segredo `CONECTOR_SENHA` do worker. Ela fica só no Cloudflare.
+  - As regras do Firestore limitam o que essa conta faz: ler os links e a lista de compradores, e ler, criar e alterar itens (nunca apagar).
 - **Segurança:**
-  - O banco guarda só o hash da chave (`conectores/{sha256}`).
-  - O link só funciona enquanto a e-mail da cliente estiver em `compradores` e a conta estiver ativa.
+  - O banco guarda só o hash da chave (`conectores/{sha256}` com uid e e-mail da dona).
+  - O link só funciona enquanto o e-mail da cliente estiver em `compradores`.
   - *Desconectar* corta o acesso na hora.
-- **Código:**
-  - `functions/index.js` é o servidor MCP (Cloud Functions, southamerica-east1). O Hosting redireciona `/mcp/**` para ele.
-  - `functions/mapa.js` tem as 22 ferramentas: estratégia, arquétipos, paleta, linhas editoriais, conteúdos, copys, roteiros, ideias, lembretes, stories, bio, destaques e fases.
+- **Publicar o worker:** `cd conector && npm install && npx wrangler deploy`. Precisa de um token do Cloudflare com o modelo "Editar Cloudflare Workers".
 - **Tempo real:** as mudanças feitas pelo Claude aparecem na tela na hora (`onSnapshot`).
-- **Deploy:** `firebase deploy --only firestore,functions,hosting`. Exige o plano Blaze.

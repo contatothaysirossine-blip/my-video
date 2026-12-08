@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { collection, deleteDoc, doc, onSnapshot, query, serverTimestamp, setDoc, where, type Timestamp } from 'firebase/firestore'
 import { firestore, isDemo, type User } from '../lib/store'
+import { runtimeConfig } from '../lib/config'
 import { Icon, PageHead, toast } from '../components/ui'
 
-const ORIGIN = 'https://mapa-presenca-digital.web.app'
+/** Endereço do servidor do conector (Cloudflare Workers). Pode ser trocado no public/config.js. */
+const CONECTOR_URL = (runtimeConfig.conectorUrl || 'https://mapa-conector.mapa-presenca-digital.workers.dev').replace(/\/$/, '')
 
 type Link = { id: string; nome: string; criadoEm?: Timestamp; usadoEm?: Timestamp }
 
@@ -45,8 +47,8 @@ export default function Connect({ user }: { user: User }) {
       const token = 'mpd_' + b64url(crypto.getRandomValues(new Uint8Array(32)))
       const hash = await sha256hex(token)
       const nome = `Claude · ${new Date().toLocaleDateString('pt-BR')}`
-      await setDoc(doc(firestore, 'conectores', hash), { uid: user.id, nome, criadoEm: serverTimestamp() })
-      setFresh(`${ORIGIN}/mcp/${token}`)
+      await setDoc(doc(firestore, 'conectores', hash), { uid: user.id, email: user.email.toLowerCase(), nome, criadoEm: serverTimestamp() })
+      setFresh(`${CONECTOR_URL}/mcp/${token}`)
     } catch (e) {
       console.error(e)
       toast('Não foi possível criar o link. Tente de novo.')

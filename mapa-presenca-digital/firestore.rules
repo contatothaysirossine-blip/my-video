@@ -18,9 +18,17 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/compradores/$(emailLogado()));
     }
 
+    // Conta de serviço do conector do Claude (marcada pela administradora). A senha dela fica
+    // só como segredo no Cloudflare. Ela só age depois de conferir o link e a lista de compradores.
+    function servico() {
+      return request.auth != null && request.auth.token.get('servico', false) == true;
+    }
+
     // Dados de cada compradora: só ela, e só se estiver liberada.
+    // O conector lê, cria e altera itens (nunca apaga).
     match /users/{uid}/{document=**} {
       allow read, write: if compradoraLiberada() && request.auth.uid == uid;
+      allow read, create, update: if servico();
     }
 
     // A compradora pode consultar se o próprio e-mail está liberado. Ninguém escreve aqui pelo app.
@@ -28,6 +36,7 @@ service cloud.firestore {
       allow get: if request.auth != null
         && request.auth.token.email != null
         && request.auth.token.email.lower() == email;
+      allow get: if servico();
     }
 
     // Links do conector do Claude: o ID é o hash da chave (a chave em si nunca fica guardada).
@@ -36,8 +45,12 @@ service cloud.firestore {
       allow create: if compradoraLiberada()
         && hash.size() == 64
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'criadoEm', 'nome']);
+        && request.resource.data.email == emailLogado()
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'criadoEm', 'nome']);
       allow read, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      // O conector confere o link e anota quando ele foi usado.
+      allow get: if servico();
+      allow update: if servico() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usadoEm']);
     }
 
     match /{document=**} {
