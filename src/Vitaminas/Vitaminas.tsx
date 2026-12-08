@@ -1,11 +1,9 @@
 import React from "react";
 import {
   AbsoluteFill,
-  Easing,
   Html5Audio,
   OffthreadVideo,
   interpolate,
-  spring,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
@@ -42,31 +40,10 @@ const SECTIONS: Record<string, Section> = {
   },
 };
 
-const useEnter = (delay: number) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  return spring({
-    frame: frame - delay,
-    fps,
-    config: { damping: 200, mass: 0.6 },
-    durationInFrames: 18,
-  });
-};
-
 const Card: React.FC<{
   section: Section;
-  delay: number;
   width: number;
-  from: "left" | "right";
-}> = ({ section, delay, width, from }) => {
-  const frame = useCurrentFrame();
-  const p = useEnter(delay);
-  const dx = (from === "right" ? 60 : -60) * (1 - p);
-  const lineW = interpolate(frame, [delay + 6, delay + 20], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
+}> = ({ section, width }) => {
 
   return (
     <div
@@ -76,8 +53,6 @@ const Card: React.FC<{
         borderRadius: 26,
         padding: "22px 30px 24px 30px",
         boxShadow: "0 14px 40px rgba(20, 25, 35, 0.28)",
-        opacity: p,
-        transform: `translateX(${dx}px) scale(${0.96 + 0.04 * p})`,
         border: "1.5px solid rgba(201, 164, 106, 0.55)",
       }}
     >
@@ -96,19 +71,13 @@ const Card: React.FC<{
       <div
         style={{
           height: 2.5,
-          width: `${lineW * 70}px`,
+          width: 70,
           background: GOLD,
           margin: "12px 0 10px 0",
           borderRadius: 2,
         }}
       />
-      {section.items.map((item, i) => {
-        const ip = interpolate(frame, [delay + 8 + i * 4, delay + 20 + i * 4], [0, 1], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-          easing: Easing.out(Easing.cubic),
-        });
-        return (
+      {section.items.map((item) => (
           <div
             key={item}
             style={{
@@ -120,8 +89,6 @@ const Card: React.FC<{
               fontSize: 35,
               lineHeight: 1.36,
               color: INK,
-              opacity: ip,
-              transform: `translateY(${(1 - ip) * 12}px)`,
               whiteSpace: "nowrap",
             }}
           >
@@ -137,20 +104,12 @@ const Card: React.FC<{
             />
             {item}
           </div>
-        );
-      })}
+      ))}
     </div>
   );
 };
 
 const Title: React.FC = () => {
-  const frame = useCurrentFrame();
-  const p = useEnter(6);
-  const p2 = interpolate(frame, [14, 30], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
   return (
     <div
       style={{
@@ -170,8 +129,6 @@ const Title: React.FC = () => {
           textAlign: "center",
           boxShadow: "0 16px 44px rgba(20, 25, 35, 0.3)",
           border: "1.5px solid rgba(201, 164, 106, 0.55)",
-          opacity: p,
-          transform: `translateY(${(1 - p) * -40}px)`,
         }}
       >
         <div
@@ -193,8 +150,6 @@ const Title: React.FC = () => {
             fontSize: 62,
             lineHeight: 1.15,
             color: ACCENT,
-            opacity: p2,
-            transform: `translateY(${(1 - p2) * 14}px)`,
           }}
         >
           faz no seu corpo
@@ -206,16 +161,16 @@ const Title: React.FC = () => {
 
 export const Vitaminas: React.FC = () => {
   const frame = useCurrentFrame();
-  const { durationInFrames, fps } = useVideoConfig();
+  const { durationInFrames } = useVideoConfig();
   const zoom = interpolate(frame, [0, durationInFrames], [1, 1.05]);
-  const start = Math.round(0.9 * fps);
-  const step = Math.round(0.85 * fps);
 
   return (
     <AbsoluteFill style={{ backgroundColor: "black" }}>
       <AbsoluteFill style={{ transform: `scale(${zoom})` }}>
         <OffthreadVideo src={staticFile("video.mp4")} muted />
       </AbsoluteFill>
+      {/* película preta leve */}
+      <AbsoluteFill style={{ backgroundColor: "rgba(0, 0, 0, 0.22)" }} />
       {/* leve vinheta para dar profundidade */}
       <AbsoluteFill
         style={{
@@ -245,16 +200,16 @@ export const Vitaminas: React.FC = () => {
           gap: 20,
         }}
       >
-        <Card section={SECTIONS.d} delay={start} width={470} from="right" />
-        <Card section={SECTIONS.b12} delay={start + step} width={470} from="right" />
-        <Card section={SECTIONS.mg} delay={start + step * 2} width={470} from="right" />
+        <Card section={SECTIONS.d} width={470} />
+        <Card section={SECTIONS.b12} width={470} />
+        <Card section={SECTIONS.mg} width={470} />
       </div>
 
       <div style={{ position: "absolute", top: 1350, left: 36 }}>
-        <Card section={SECTIONS.zn} delay={start + step * 3} width={430} from="left" />
+        <Card section={SECTIONS.zn} width={430} />
       </div>
       <div style={{ position: "absolute", top: 1350, right: 36 }}>
-        <Card section={SECTIONS.fe} delay={start + step * 4} width={470} from="right" />
+        <Card section={SECTIONS.fe} width={470} />
       </div>
     </AbsoluteFill>
   );
