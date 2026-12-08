@@ -27,7 +27,7 @@ const json = (status, body) => new Response(JSON.stringify(body), { status, head
 
 /** Confere o token do Firebase Auth sem precisar de conta de serviço. */
 async function verifyUser(req) {
-  const projectId = env('FIREBASE_PROJECT_ID')
+  const projectId = env('FIREBASE_PROJECT_ID', 'mapa-presenca-digital')
   if (!projectId) throw new Error('FIREBASE_PROJECT_ID não configurado.')
   const token = (req.headers.get('authorization') || '').replace(/^Bearer /i, '')
   const { payload } = await jwtVerify(token, GOOGLE_KEYS, {
