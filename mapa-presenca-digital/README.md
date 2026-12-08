@@ -121,6 +121,10 @@ Com o `config.js` vazio, clique em **"Criar acesso de teste"**. Os dados ficam s
 - `src/lib/theme.ts`: as cores da Unique, as paletas, as fontes e o modo escuro.
 
 
+## Manual do mapa
+
+A aba **Manual do mapa** (grupo Geral) traz o passo a passo de cada aba, com busca e botão para abrir a aba. O conteúdo fica em `src/pages/Manual.tsx` (constante `MANUAL`): ao criar ou mudar uma aba, atualize o manual junto.
+
 ## Conector do Claude (MCP)
 
 Cada cliente conecta o mapa ao **próprio Claude**, e o Claude lê e preenche as abas.

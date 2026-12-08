@@ -19,6 +19,7 @@ import Stories from './pages/Stories'
 import Instagram from './pages/Instagram'
 import Execution from './pages/Execution'
 import Connect from './pages/Connect'
+import Manual from './pages/Manual'
 import { useCollection } from './lib/data'
 import type { Idea, Post, Reminder, Script } from './lib/types'
 import { todayISO } from './lib/utils'
@@ -41,6 +42,7 @@ export type Tab =
   | 'execucao'
   | 'personalizar'
   | 'conectar'
+  | 'manual'
 
 type NavDef = { id: Tab; label: string; icon: string }
 const GROUPS: { title: string; items: NavDef[] }[] = [
@@ -49,6 +51,7 @@ const GROUPS: { title: string; items: NavDef[] }[] = [
     items: [
       { id: 'painel', label: 'Painel', icon: 'home' },
       { id: 'lembretes', label: 'Lembretes', icon: 'bell' },
+      { id: 'manual', label: 'Manual do mapa', icon: 'bulb' },
     ],
   },
   {
@@ -299,6 +302,7 @@ function Shell({ user }: { user: User }) {
             {tab === 'execucao' && <Execution />}
             {tab === 'personalizar' && <Appearance />}
             {tab === 'conectar' && <Connect user={user} />}
+            {tab === 'manual' && <Manual go={go} />}
           </div>
         )}
       </main>

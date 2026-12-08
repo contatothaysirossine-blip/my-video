@@ -996,3 +996,21 @@ button.focus-card:hover { border-color: var(--line-strong); transform: translate
 .connect-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
 .connect-list li:first-child { border-top: 0; }
 .connect-list li div { display: grid; gap: 2px; }
+
+/* ---------- Manual do mapa ---------- */
+.manual-group { margin-bottom: 22px; }
+.manual-group > .nav-title { margin: 0 0 8px; }
+.manual-list { display: grid; gap: 10px; }
+.manual-item { overflow: hidden; }
+.manual-item.open { border-color: var(--line-strong); }
+.manual-head { width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.manual-head > span { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.manual-head strong { font-size: 15px; }
+.manual-icon { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+.manual-body { padding: 0 18px 18px 66px; display: grid; gap: 14px; justify-items: start; }
+.manual-body ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; line-height: 1.55; }
+.manual-tips { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; width: 100%; box-sizing: border-box; }
+.manual-tips ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; line-height: 1.5; }
+.manual-claude { margin: 0; display: flex; gap: 8px; align-items: flex-start; line-height: 1.5; }
+.manual-claude svg { flex: none; margin-top: 3px; color: var(--accent); }
+@media (max-width: 720px) { .manual-body { padding-left: 18px; } }

@@ -119,6 +119,9 @@ export default function Connect({ user }: { user: User }) {
             Em nome, escreva <strong>Mapa de Presença Digital</strong>. Em URL, cole o seu link. Clique em <strong>Adicionar</strong>.
           </li>
           <li>Numa conversa nova, confira se o conector está ligado (botão de ferramentas, abaixo da caixa de mensagem).</li>
+          <li>
+            Na primeira vez que o Claude usar o mapa, ele pede permissão: clique em <strong>Permitir</strong> (ou <strong>Sempre permitir</strong>).
+          </li>
         </ol>
         <p className="muted small">Funciona no Claude pelo navegador, no app do computador e no celular (o conector adicionado no computador aparece no celular também).</p>
       </section>
