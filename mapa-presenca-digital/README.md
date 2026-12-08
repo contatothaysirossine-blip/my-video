@@ -90,6 +90,15 @@ No app, em **Minha conta** (clique no nome dela), ela troca a senha e coloca o n
 
 O app não tem tela de cadastro, então só entra quem você criar. Para tirar o acesso de alguém, desative o usuário no Firebase.
 
+## Endereço oficial e acesso das clientes
+
+- O app está publicado no **Firebase Hosting**: **https://mapa-presenca-digital.web.app**. Para publicar de novo: `npm run build` e depois `firebase deploy --only hosting`.
+- Só entra quem está **liberada**. Para liberar uma cliente:
+  1. Em **Firebase → Authentication → Users → Adicionar usuário**, crie a conta com o e-mail dela e uma senha provisória.
+  2. Em **Firestore → compradores**, crie um documento cujo ID é o e-mail dela em minúsculas, com os campos `nome` e `liberadoEm`.
+  3. Marque a conta como compradora (custom claim `comprador: true`), ou peça para ela entrar com uma conta de e-mail verificado.
+- As regras estão em `firestore.rules`: cada cliente só lê e escreve os próprios dados, e só se estiver na lista `compradores`.
+
 ## Testar no computador (modo demonstração)
 
 ```bash

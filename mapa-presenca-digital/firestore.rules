@@ -1,11 +1,35 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cada cliente só lê e escreve dentro da própria pasta: users/{uid}/...
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+    // Liberada = e-mail está na lista "compradores" (ID do documento = e-mail em minúsculas)
+    // e a conta é confiável: e-mail verificado (login Google) ou marcada pela administradora.
+    function emailLogado() {
+      return request.auth.token.email.lower();
     }
-    // Todo o resto é fechado (inclusive o controle de uso da IA, gravado só pelo servidor).
+    function contaConfiavel() {
+      return request.auth.token.email_verified == true
+        || request.auth.token.get('comprador', false) == true;
+    }
+    function compradoraLiberada() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && contaConfiavel()
+        && exists(/databases/$(database)/documents/compradores/$(emailLogado()));
+    }
+
+    // Dados de cada compradora: só ela, e só se estiver liberada.
+    match /users/{uid}/{document=**} {
+      allow read, write: if compradoraLiberada() && request.auth.uid == uid;
+    }
+
+    // A compradora pode consultar se o próprio e-mail está liberado. Ninguém escreve aqui pelo app.
+    match /compradores/{email} {
+      allow get: if request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == email;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
