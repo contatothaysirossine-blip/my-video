@@ -5,7 +5,7 @@ window.MPD_CONFIG = {
     projectId: 'mapa-presenca-digital',
     appId: '1:783864246874:web:40fafc876675cd83fa5e63',
   },
-  aiProxyUrl: '/api/ai',
+  aiProxyUrl: '',
   aiProxyProviders: 'claude,openai',
   openaiModel: '',
 }
