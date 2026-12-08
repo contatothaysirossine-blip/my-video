@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useCollection } from '../lib/data'
-import { useAI } from '../lib/useAI'
 import type { Metric, Pillar, Post } from '../lib/types'
 import { MONTHS } from '../lib/utils'
 import { Icon, PageHead, toast } from '../components/ui'
@@ -209,7 +208,6 @@ export default function Metrics() {
             />
           </label>
         </section>
-        <AIAnalysis month={month} form={form} prev={prev} published={published} />
       </div>
     </div>
   )
@@ -277,35 +275,3 @@ function FollowersChart({ byMonth, month }: { byMonth: Record<string, Metric>; m
   )
 }
 
-function AIAnalysis({ month, form, prev, published }: { month: string; form: Partial<Metric>; prev?: Metric; published: Post[] }) {
-  const ai = useAI()
-  const [text, setText] = useState('')
-  const [busy, setBusy] = useState(false)
-  const run = async () => {
-    setBusy(true)
-    setText('')
-    const line = (m: Partial<Metric>) => FIELDS.map((f) => `${f.label}: ${m[f.key] ?? 'não informado'}`).join('; ')
-    try {
-      const out = await ai.run(
-        `Analise os números do Instagram de ${monthLabel(month)}.\nEste mês: ${line(form)}.\n${prev ? `Mês anterior: ${line(prev)}.` : 'Sem dados do mês anterior.'}\nConteúdos publicados: ${published.map((p) => `${p.title} (${p.format})`).join('; ') || 'nenhum marcado'}.\nAnotações da cliente: ${form.notes || '—'}.\n\nResponda em 3 partes curtas: "O que os números dizem", "O que manter" e "3 ações para o próximo mês". Sem jargão.`,
-        setText,
-      )
-      setText(out)
-    } catch (e) {
-      toast(e instanceof Error ? e.message : 'A IA não respondeu.')
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <section className="card">
-      <div className="section-head">
-        <h2>Leitura da IA</h2>
-      </div>
-      {text ? <div className="ai-text">{text}</div> : <p className="muted">A IA lê seus números junto com sua linha editorial e sugere o que fazer no próximo mês.</p>}
-      <button className="btn btn-ai mt" onClick={run} disabled={busy || !ai.ready} title={ai.ready ? '' : 'Conecte uma IA na aba Conectores'}>
-        <Icon name="sparkle" size={16} /> {busy ? 'Analisando…' : text ? 'Analisar de novo' : 'Analisar meu mês'}
-      </button>
-    </section>
-  )
-}

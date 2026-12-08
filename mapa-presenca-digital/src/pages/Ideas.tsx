@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { useCollection } from '../lib/data'
 import type { Idea, Post, Script } from '../lib/types'
 import { domainOf, matches, normalizeUrl } from '../lib/utils'
-import { useAI } from '../lib/useAI'
 import { Chip, Empty, Field, Icon, Modal, PageHead, PillarSelect, PillarTag, SearchBox, Segmented, Select, confirmDelete, toast } from '../components/ui'
 import { PostModal, emptyPost } from './Planner'
 
@@ -30,25 +29,6 @@ export default function Ideas() {
   const [q, setQ] = useState('')
   const [pillar, setPillar] = useState('')
   const [show, setShow] = useState<'todas' | 'favoritas' | 'nova' | 'usada'>('todas')
-
-  const ai = useAI()
-  const [generating, setGenerating] = useState(false)
-  const generateIdeas = async () => {
-    setGenerating(true)
-    try {
-      const list = await ai.runJSON<{ title: string; description: string; pillar?: string }[]>(
-        `Crie 8 ideias de conteúdo para Instagram${quick.trim() ? ` sobre "${quick.trim()}"` : ''}, variando pilares e formatos. Formato: array JSON de {"title": "ideia em uma frase", "description": "como executar, com formato sugerido", "pillar": "nome do pilar"}.`,
-      )
-      for (const i of list)
-        await ideas.add(emptyIdea({ title: i.title, description: i.description, tags: 'ia', pillarId: ai.pillars.find((p) => p.name.toLowerCase() === i.pillar?.toLowerCase())?.id ?? '' }))
-      setQuick('')
-      toast(`${list.length} ideias novas no seu banco ✓`)
-    } catch (e) {
-      toast(e instanceof Error ? e.message : 'A IA não respondeu.')
-    } finally {
-      setGenerating(false)
-    }
-  }
 
   const addQuick = async (e: FormEvent) => {
     e.preventDefault()
@@ -87,11 +67,6 @@ export default function Ideas() {
         <Icon name="bulb" />
         <input value={quick} onChange={(e) => setQuick(e.target.value)} placeholder="Escreva uma ideia ou cole um link de inspiração e aperte Enter" aria-label="Nova ideia" />
         <button className="btn btn-primary">Guardar</button>
-        {ai.ready && (
-          <button type="button" className="btn btn-ai" onClick={generateIdeas} disabled={generating} title="Usa o texto digitado como tema (opcional)">
-            <Icon name="sparkle" size={16} /> {generating ? 'Gerando…' : 'Gerar com IA'}
-          </button>
-        )}
       </form>
 
       <div className="toolbar">

@@ -8,14 +8,10 @@
     "build": "tsc -p . && vite build",
     "preview": "vite preview",
     "regras": "firebase deploy --only firestore:rules",
-    "pacote": "npm run build && cd dist && sed -i \"s#aiProxyUrl: '/api/ai'#aiProxyUrl: ''#\" config.js && rm -f ../mapa-presenca-digital-site.zip && zip -qr ../mapa-presenca-digital-site.zip ."
+    "pacote": "npm run build && cd dist && rm -f ../mapa-presenca-digital-site.zip && zip -qr ../mapa-presenca-digital-site.zip ."
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0",
-    "@netlify/blobs": "^11.1.12",
     "firebase": "^13.4.0",
-    "jose": "^6.3.0",
-    "openai": "^7.71.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

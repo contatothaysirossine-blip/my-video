@@ -226,8 +226,8 @@ export default function Dashboard({ go }: { go: (t: Tab) => void }) {
     insight.push(
       <>
         Nada planejado para esta semana ainda.{' '}
-        <button className="link-inline" onClick={() => go('assistente')}>
-          Planejar com a IA
+        <button className="link-inline" onClick={() => go('planejamento')}>
+          Abrir o planejamento
         </button>
         .
       </>,
@@ -326,7 +326,6 @@ export default function Dashboard({ go }: { go: (t: Tab) => void }) {
       node: (
         <section className="shortcuts">
           <Shortcut icon="plus" label="Novo conteúdo" onClick={() => setEditing(emptyPost())} />
-          <Shortcut icon="sparkle" label="Criar com IA" onClick={() => go('assistente')} />
           <Shortcut icon="film" label="Roteiro" onClick={() => go('roteiros')} />
           <Shortcut icon="pen" label="Legenda" onClick={() => go('copys')} />
           <Shortcut icon="bulb" label="Ideias" onClick={() => go('ideias')} />

@@ -12,8 +12,6 @@ import Reminders, { useReminderNotifications } from './pages/Reminders'
 import Scripts from './pages/Scripts'
 import Copys from './pages/Copys'
 import Ideas from './pages/Ideas'
-import Assistant from './pages/Assistant'
-import Connectors from './pages/Connectors'
 import Appearance, { useAppearance } from './pages/Appearance'
 import Metrics from './pages/Metrics'
 import { useCollection } from './lib/data'
@@ -32,8 +30,6 @@ export type Tab =
   | 'copys'
   | 'ideias'
   | 'metricas'
-  | 'assistente'
-  | 'conectores'
   | 'personalizar'
 
 type NavDef = { id: Tab; label: string; icon: string }
@@ -62,13 +58,8 @@ const GROUPS: { title: string; items: NavDef[] }[] = [
     ],
   },
   {
-    title: 'Inteligência',
-    items: [{ id: 'assistente', label: 'Assistente IA', icon: 'sparkle' }],
-  },
-  {
     title: 'Ajustes',
     items: [
-      { id: 'conectores', label: 'Conectores', icon: 'plug' },
       { id: 'personalizar', label: 'Personalizar', icon: 'palette' },
     ],
   },
@@ -84,11 +75,11 @@ const ACCESS: { label: string; url: string; color: string; glyph: string }[] = [
   { label: 'ChatGPT', url: 'https://chatgpt.com', color: '#FFFFFF', glyph: 'AI' },
   { label: 'Canva', url: 'https://www.canva.com', color: 'linear-gradient(135deg,#00C4CC,#7D2AE8)', glyph: 'C' },
 ]
-/** Barra do celular: 4 atalhos + a IA no centro; o resto fica em "Menu". */
+/** Barra do celular: 4 atalhos; o resto fica em "Menu". */
 const MOBILE: (NavDef & { short: string })[] = [
   { id: 'painel', label: 'Painel', short: 'Início', icon: 'home' },
   { id: 'planejamento', label: 'Planejamento', short: 'Agenda', icon: 'calendar' },
-  { id: 'assistente', label: 'Assistente IA', short: 'IA', icon: 'sparkle' },
+  { id: 'lembretes', label: 'Lembretes', short: 'Lembretes', icon: 'bell' },
   { id: 'ideias', label: 'Banco de ideias', short: 'Ideias', icon: 'bulb' },
 ]
 
@@ -282,24 +273,15 @@ function Shell({ user }: { user: User }) {
             {tab === 'copys' && <Copys />}
             {tab === 'ideias' && <Ideas />}
             {tab === 'metricas' && <Metrics />}
-            {tab === 'assistente' && <Assistant go={go} />}
-            {tab === 'conectores' && <Connectors />}
             {tab === 'personalizar' && <Appearance />}
           </div>
         )}
       </main>
 
       <nav className="tabbar" aria-label="Menu do celular">
-        {MOBILE.slice(0, 2).map((t) => (
+        {MOBILE.map((t) => (
           <TabButton key={t.id} t={t} active={tab === t.id} onClick={() => go(t.id)} />
         ))}
-        <button className={`tab-ai ${tab === 'assistente' ? 'active' : ''}`} onClick={() => go('assistente')}>
-          <span>
-            <Icon name="sparkle" size={22} />
-          </span>
-          IA
-        </button>
-        <TabButton t={MOBILE[3]} active={tab === 'ideias'} onClick={() => go('ideias')} />
         <button className={`tab ${menu || !MOBILE.some((m) => m.id === tab) ? 'active' : ''}`} onClick={() => setMenu(true)}>
           <Icon name="menu" size={20} />
           Menu
