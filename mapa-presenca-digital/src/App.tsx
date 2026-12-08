@@ -18,6 +18,7 @@ import Strategy from './pages/Strategy'
 import Stories from './pages/Stories'
 import Instagram from './pages/Instagram'
 import Execution from './pages/Execution'
+import Connect from './pages/Connect'
 import { useCollection } from './lib/data'
 import type { Idea, Post, Reminder, Script } from './lib/types'
 import { todayISO } from './lib/utils'
@@ -39,6 +40,7 @@ export type Tab =
   | 'instagram'
   | 'execucao'
   | 'personalizar'
+  | 'conectar'
 
 type NavDef = { id: Tab; label: string; icon: string }
 const GROUPS: { title: string; items: NavDef[] }[] = [
@@ -77,6 +79,7 @@ const GROUPS: { title: string; items: NavDef[] }[] = [
   {
     title: 'Ajustes',
     items: [
+      { id: 'conectar', label: 'Conectar ao Claude', icon: 'plug' },
       { id: 'personalizar', label: 'Personalizar', icon: 'palette' },
     ],
   },
@@ -295,6 +298,7 @@ function Shell({ user }: { user: User }) {
             {tab === 'instagram' && <Instagram />}
             {tab === 'execucao' && <Execution />}
             {tab === 'personalizar' && <Appearance />}
+            {tab === 'conectar' && <Connect user={user} />}
           </div>
         )}
       </main>

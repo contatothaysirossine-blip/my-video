@@ -119,3 +119,20 @@ Com o `config.js` vazio, clique em **"Criar acesso de teste"**. Os dados ficam s
 - `src/lib/brand.ts`: as partes da Estratégia de marca e os campos de cada uma. Para mudar a estrutura da estratégia, basta editar essa lista.
 - `src/components/Blocks.tsx`: os campos que salvam sozinhos (texto, lista, etiquetas, "de → para" e cartões).
 - `src/lib/theme.ts`: as cores da Unique, as paletas, as fontes e o modo escuro.
+
+
+## Conector do Claude (MCP)
+
+Cada cliente conecta o mapa ao **próprio Claude**, e o Claude lê e preenche as abas.
+
+- **No app:** Ajustes → **Conectar ao Claude** → *Gerar link do conector*. O link (`https://mapa-presenca-digital.web.app/mcp/mpd_…`) aparece uma única vez.
+- **No Claude:** Configurações → Conectores → *Adicionar conector personalizado* → colar o link.
+- **Segurança:**
+  - O banco guarda só o hash da chave (`conectores/{sha256}`).
+  - O link só funciona enquanto a e-mail da cliente estiver em `compradores` e a conta estiver ativa.
+  - *Desconectar* corta o acesso na hora.
+- **Código:**
+  - `functions/index.js` é o servidor MCP (Cloud Functions, southamerica-east1). O Hosting redireciona `/mcp/**` para ele.
+  - `functions/mapa.js` tem as 22 ferramentas: estratégia, arquétipos, paleta, linhas editoriais, conteúdos, copys, roteiros, ideias, lembretes, stories, bio, destaques e fases.
+- **Tempo real:** as mudanças feitas pelo Claude aparecem na tela na hora (`onSnapshot`).
+- **Deploy:** `firebase deploy --only firestore,functions,hosting`. Exige o plano Blaze.

@@ -38,6 +38,7 @@ export function DataProvider({ user, children }: { user: User; children: ReactNo
 
   useEffect(() => {
     let alive = true
+    let stopWatch = () => {}
     ;(async () => {
       try {
         let all = await db.all(user.id)
@@ -57,6 +58,8 @@ export function DataProvider({ user, children }: { user: User; children: ReactNo
           all = [...all, ...created]
         }
         if (alive) commit(all)
+        // Depois do primeiro carregamento, a tela acompanha mudanças feitas pelo Claude ou em outro aparelho.
+        if (alive) stopWatch = db.watch(user.id, (next) => alive && commit(next))
       } catch (e) {
         if (alive) setError('Não foi possível carregar seus dados. Verifique sua conexão.')
         console.error(e)
@@ -66,6 +69,7 @@ export function DataProvider({ user, children }: { user: User; children: ReactNo
     })()
     return () => {
       alive = false
+      stopWatch()
     }
   }, [user.id])
 

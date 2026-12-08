@@ -14,6 +14,7 @@ import {
   deleteDoc,
   doc,
   getDocs,
+  onSnapshot,
   initializeFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
@@ -40,6 +41,9 @@ export const fbAuth = app ? getAuth(app) : null
 const fs = app
   ? initializeFirestore(app, { ignoreUndefinedProperties: true, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) })
   : null
+
+/** Instância do Firestore (null no modo demonstração). */
+export const firestore = fs
 
 /** Sem Firebase configurado o app funciona em modo demonstração (dados só no navegador). */
 export const isDemo = !configured
@@ -212,6 +216,18 @@ export const db = {
       return
     }
     await updateDoc(doc(itemsCol(userId), id), { data, updated_at: new Date().toISOString() })
+  },
+
+  /** Escuta mudanças feitas fora desta tela (outro aparelho ou o conector do Claude). */
+  watch(userId: string, cb: (rows: Row[]) => void): () => void {
+    if (!fs) return () => {}
+    return onSnapshot(itemsCol(userId), (snap) =>
+      cb(
+        snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<Row, 'id'>) }))
+          .sort((a, b) => (a.created_at || '').localeCompare(b.created_at || '')),
+      ),
+    )
   },
 
   async remove(userId: string, id: string) {

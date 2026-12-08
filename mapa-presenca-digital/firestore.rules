@@ -30,6 +30,16 @@ service cloud.firestore {
         && request.auth.token.email.lower() == email;
     }
 
+    // Links do conector do Claude: o ID é o hash da chave (a chave em si nunca fica guardada).
+    // A cliente liberada cria, vê e apaga só os links dela. Quem usa o link é o servidor do conector.
+    match /conectores/{hash} {
+      allow create: if compradoraLiberada()
+        && hash.size() == 64
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'criadoEm', 'nome']);
+      allow read, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

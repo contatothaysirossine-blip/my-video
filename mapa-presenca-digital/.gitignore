@@ -5,3 +5,5 @@ functions/.env
 .firebase
 .firebaserc
 .netlify
+*-debug.log
+*.tsbuildinfo

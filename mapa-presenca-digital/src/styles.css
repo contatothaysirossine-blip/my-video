@@ -981,3 +981,18 @@ button.focus-card:hover { border-color: var(--line-strong); transform: translate
   .block, .card { box-shadow: none !important; break-inside: avoid; }
   body { background: #fff; }
 }
+
+/* ---------- Conectar ao Claude ---------- */
+.connect .connect-card { padding: 22px; margin-bottom: 16px; display: grid; gap: 12px; }
+.connect .connect-card .section-head { margin: 0; }
+.connect-link { display: flex; gap: 10px; align-items: center; background: var(--bg); border: 1px dashed var(--accent); border-radius: 12px; padding: 10px 12px; }
+.connect-link code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+.connect-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; line-height: 1.5; }
+.connect-steps a { color: var(--accent); }
+.connect-examples { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.connect-examples li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.45; }
+.connect-examples svg { flex: none; margin-top: 3px; color: var(--accent); }
+.connect-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.connect-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.connect-list li:first-child { border-top: 0; }
+.connect-list li div { display: grid; gap: 2px; }
