@@ -10,8 +10,7 @@ import {
 } from "remotion";
 import { lora, playfair } from "./fonts";
 
-const ACCENT = "#B5552B"; // terracota
-const GOLD = "#C9A46A";
+const ACCENT = "#7A5A47"; // marrom opaco
 const INK = "#2E2420";
 const PAPER = "rgba(252, 249, 244, 0.95)";
 
@@ -64,19 +63,11 @@ const Card: React.FC<{
           lineHeight: 1.1,
           color: ACCENT,
           letterSpacing: 0.3,
+          marginBottom: 10,
         }}
       >
         {section.title}
       </div>
-      <div
-        style={{
-          height: 2.5,
-          width: 70,
-          background: GOLD,
-          margin: "12px 0 10px 0",
-          borderRadius: 2,
-        }}
-      />
       {section.items.map((item) => (
           <div
             key={item}
