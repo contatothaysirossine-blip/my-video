@@ -9,6 +9,11 @@ import { PostModal, emptyPost, statusOf } from './Planner'
 import { ReminderRow } from './Reminders'
 import { emptyIdea } from './Ideas'
 import Cover from '../components/Cover'
+import { useDoc } from '../components/Blocks'
+import { brandCollection } from '../lib/brand'
+import { STORIES_DOC, todayWeekday, type Ritual } from './Stories'
+import { useNextTasks } from './Execution'
+import { useStrategyProgress } from './Strategy'
 
 export default function Dashboard({ go }: { go: (t: Tab) => void }) {
   const { user } = useData()
@@ -200,7 +205,8 @@ export default function Dashboard({ go }: { go: (t: Tab) => void }) {
     </section>
   )
 
-  const onboarding = !profile?.about && !posts.length
+  const strategyStarted = useStrategyProgress().some((s) => s.pct > 0)
+  const onboarding = !strategyStarted && !posts.length
   const layout = useSingleton<HomeLayout>('home')
   const [customizing, setCustomizing] = useState(false)
   const order = normalizeOrder(layout.item?.order)
@@ -335,6 +341,7 @@ export default function Dashboard({ go }: { go: (t: Tab) => void }) {
         </section>
       ),
     },
+    foco: { full: true, node: <Focus go={go} /> },
     semana: { full: true, node: weekSection },
     metricas: {
       full: true,
@@ -414,10 +421,14 @@ export default function Dashboard({ go }: { go: (t: Tab) => void }) {
           <h2>Comece seu mapa em 3 passos</h2>
           <ol>
             <li>
-              <button className="link" onClick={() => go('linha-editorial')}>
-                Preencha sua linha editorial
+              <button className="link" onClick={() => go('estrategia')}>
+                Preencha a sua estratégia de marca
               </button>{' '}
-              — quem você é, para quem fala e seus pilares.
+              — posicionamento, persona, identidade e tom de voz — e as{' '}
+              <button className="link" onClick={() => go('linha-editorial')}>
+                linhas editoriais
+              </button>
+              .
             </li>
             <li>
               <button className="link" onClick={() => go('ideias')}>
@@ -586,5 +597,56 @@ function HomeCustomizer({
         })}
       </ul>
     </Modal>
+  )
+}
+
+/** Foco de hoje: a bandeira da marca, o ritual de stories do dia e as próximas tarefas do plano. */
+function Focus({ go }: { go: (t: Tab) => void }) {
+  const flag = useDoc(brandCollection('posicionamento')).doc?.flag as string | undefined
+  const plan = useDoc(STORIES_DOC)
+  const rituals = (plan.doc?.rituals as Record<string, Ritual>) || {}
+  const doneMap = (plan.doc?.done as Record<string, boolean>) || {}
+  const ritual = rituals[todayWeekday()]
+  const today = todayISO()
+  const { next, total, done } = useNextTasks(3)
+  return (
+    <section className="focus">
+      <button className="card focus-card focus-flag" onClick={() => go('estrategia')}>
+        <span className="focus-label">Sua bandeira</span>
+        <strong className="focus-quote">{flag || 'Defina a bandeira da sua marca'}</strong>
+      </button>
+      <div className="card focus-card">
+        <span className="focus-label">Ritual de stories de hoje</span>
+        {ritual?.ritual ? (
+          <>
+            <strong>{ritual.ritual}</strong>
+            {ritual.perception && <span className="muted small">Percepção: {ritual.perception}</span>}
+            <button className={`btn btn-sm ${doneMap[today] ? 'btn-primary' : 'btn-ghost'}`} onClick={() => plan.set('done', { ...doneMap, [today]: !doneMap[today] })}>
+              <Icon name="check" size={14} /> {doneMap[today] ? 'Feito hoje' : 'Marcar como feito'}
+            </button>
+          </>
+        ) : (
+          <button className="link-inline" onClick={() => go('stories')}>
+            Defina os rituais da semana
+          </button>
+        )}
+      </div>
+      <button className="card focus-card" onClick={() => go('execucao')}>
+        <span className="focus-label">
+          Plano de execução {total > 0 && `· ${done}/${total}`}
+        </span>
+        {next.length ? (
+          <ul className="focus-tasks">
+            {next.map((t) => (
+              <li key={t.id}>
+                <i /> {t.text}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <span className="muted small">{total ? 'Tudo concluído ✓' : 'Crie as fases e tarefas do seu plano'}</span>
+        )}
+      </button>
+    </section>
   )
 }

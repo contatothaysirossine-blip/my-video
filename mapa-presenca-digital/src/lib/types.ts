@@ -17,6 +17,7 @@ export type Pillar = Base & {
   color: string
   description: string
   examples: string
+  topics?: string[] // temas do pilar (viram ideias com um clique)
   target: number // % ideal do conteúdo
 }
 
@@ -33,6 +34,7 @@ export type Post = Base & {
   scriptId: string
   copyId: string
   notes: string
+  intention?: string // a intenção estratégica do conteúdo (ex.: autoridade, conexão)
   image?: string // capa do post para a prévia do feed (data URL comprimida)
 }
 
@@ -55,7 +57,15 @@ export type Script = Base & {
   notes: string
 }
 
+export type CopyKind = 'carrossel' | 'stories' | 'estatico' | 'legenda'
+export type StoryFrame = { text: string; action: string }
+
 export type Copy = Base & {
+  kind?: CopyKind // copys antigas não têm: são legendas
+  slides?: string[] // carrossel: texto de cada card (o 1º é a capa)
+  frames?: StoryFrame[] // stories: sequência de telas
+  headline?: string // estático: texto principal da arte
+  support?: string // estático: texto de apoio da arte
   title: string
   pillarId: string
   formula: string
@@ -164,6 +174,7 @@ export type Metric = Base & {
 export const HOME_SECTIONS = [
   { id: 'capa', label: 'Capa' },
   { id: 'hoje', label: 'Relógio e cartões do dia' },
+  { id: 'foco', label: 'Foco de hoje (bandeira, stories e plano)' },
   { id: 'resumo', label: 'Resumo da semana' },
   { id: 'atalhos', label: 'Atalhos' },
   { id: 'semana', label: 'Sua semana' },

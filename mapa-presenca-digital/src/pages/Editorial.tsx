@@ -1,20 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useCollection, useProfile } from '../lib/data'
-import { FORMATS, PILLAR_COLORS, WEEKDAYS, type Pillar, type Post, type Profile } from '../lib/types'
+import { FORMATS, PILLAR_COLORS, WEEKDAYS, type Idea, type Pillar, type Post } from '../lib/types'
 import { Empty, Field, Icon, Modal, PageHead, confirmDelete, toast } from '../components/ui'
 
-const POSITIONING: { key: keyof Profile; label: string; hint: string }[] = [
-  { key: 'about', label: 'Quem sou e o que faço', hint: 'Ex.: Sou nutricionista e ajudo mulheres a emagrecer sem dietas restritivas.' },
-  { key: 'audience', label: 'Para quem eu falo', hint: 'Idade, momento de vida, profissão, o que ela busca.' },
-  { key: 'pains', label: 'Dores do meu público', hint: 'O que tira o sono dela? Quais frustrações ela tem?' },
-  { key: 'desires', label: 'Desejos do meu público', hint: 'Onde ela quer chegar? Qual transformação deseja?' },
-  { key: 'voice', label: 'Meu tom de voz', hint: 'Ex.: acolhedora, direta, bem-humorada, técnica mas leve.' },
-  { key: 'differentials', label: 'Meus diferenciais', hint: 'Por que escolher você e não outra pessoa?' },
-  { key: 'goal', label: 'Objetivo principal do perfil', hint: 'Ex.: vender minha mentoria, lotar a agenda, crescer audiência.' },
-  { key: 'frequency', label: 'Frequência de postagem', hint: 'Ex.: 4 posts no feed + stories todos os dias.' },
-]
-
-export default function Editorial() {
+export default function Editorial({ go }: { go?: (t: 'estrategia') => void }) {
   const { profile, save } = useProfile()
   const profileRef = useRef(profile)
   profileRef.current = profile
@@ -27,30 +16,29 @@ export default function Editorial() {
       <PageHead
         kicker="Linha editorial"
         title="A base de tudo que você posta"
-        text="Defina seu posicionamento, os pilares de conteúdo e o ritmo da semana. Tudo é salvo automaticamente."
+        text="Os pilares (as linhas editoriais) com o objetivo e os temas de cada um, e o ritmo da semana."
       />
 
-      <section className="section">
-        <div className="section-head">
-          <h2>Posicionamento</h2>
-          <span className="muted small">Salvo automaticamente</span>
-        </div>
-        <div className="positioning">
-          {POSITIONING.map((f) => (
-            <AutoField key={f.key} label={f.label} hint={f.hint} value={(profile?.[f.key] as string) || ''} onSave={(v) => save({ [f.key]: v })} />
-          ))}
-        </div>
-      </section>
+      {go && (
+        <button className="card strategy-link" onClick={() => go('estrategia')}>
+          <Icon name="star" />
+          <span>
+            <strong>Posicionamento, persona e tom de voz</strong>
+            <span className="muted small">ficam na Estratégia de marca</span>
+          </span>
+          <Icon name="arrow" size={16} />
+        </button>
+      )}
 
       <section className="section">
         <div className="section-head">
-          <h2>Pilares de conteúdo</h2>
-          <button className="btn btn-ghost btn-sm" onClick={() => setEditing({ name: '', color: PILLAR_COLORS[pillars.items.length % PILLAR_COLORS.length], description: '', examples: '', target: 0 })}>
-            <Icon name="plus" size={15} /> Novo pilar
+          <h2>Linhas editoriais</h2>
+          <button className="btn btn-ghost btn-sm" onClick={() => setEditing({ name: '', color: PILLAR_COLORS[pillars.items.length % PILLAR_COLORS.length], description: '', examples: '', topics: [], target: 0 })}>
+            <Icon name="plus" size={15} /> Nova linha
           </button>
         </div>
         <p className="muted small">
-          Os pilares são os grandes temas do seu perfil. Cada conteúdo planejado pertence a um pilar. Distribuição ideal definida: <strong className={totalTarget === 100 ? '' : 'text-danger'}>{totalTarget}%</strong>
+          Cada linha editorial (pilar) é um grande tema do perfil, com um objetivo e temas. Cada conteúdo planejado pertence a uma linha. Distribuição ideal definida: <strong className={totalTarget === 100 ? '' : 'text-danger'}>{totalTarget}%</strong>
           {totalTarget !== 100 && ' (o ideal é somar 100%)'}
         </p>
         {!pillars.items.length ? (
@@ -63,7 +51,10 @@ export default function Editorial() {
                   <h3 style={{ color: p.color }}>{p.name}</h3>
                   <span className="pct">{p.target || 0}%</span>
                 </div>
-                <p>{p.description}</p>
+                <p>
+                  <strong>Objetivo:</strong> {p.description}
+                </p>
+                {!!p.topics?.length && <TopicList pillar={p} />}
                 {p.examples && (
                   <p className="muted small">
                     <strong>Exemplos:</strong> {p.examples}
@@ -92,6 +83,7 @@ export default function Editorial() {
             />
           ))}
         </div>
+        <AutoField compact label="Frequência de postagem" hint="Ex.: 4 posts no feed + stories todos os dias." value={profile?.frequency || ''} onSave={(v) => save({ frequency: v })} />
         <p className="muted small">Formatos que você pode usar: {FORMATS.join(', ')}.</p>
       </section>
 
@@ -139,7 +131,7 @@ function PillarModal({ pillar, onClose }: { pillar: Partial<Pillar>; onClose: ()
   const used = posts.filter((p) => p.pillarId === pillar.id).length
 
   const save = async () => {
-    const data = { ...form, name: form.name?.trim() || 'Novo pilar', target: Number(form.target) || 0 }
+    const data = { ...form, name: form.name?.trim() || 'Nova linha', target: Number(form.target) || 0, topics: (form.topics || []).map((t) => t.trim()).filter(Boolean) }
     if (isNew) await pillars.add(data)
     else await pillars.update(pillar.id!, data)
     toast('Pilar salvo ✓')
@@ -186,13 +178,44 @@ function PillarModal({ pillar, onClose }: { pillar: Partial<Pillar>; onClose: ()
             ))}
           </div>
         </Field>
-        <Field label="Objetivo deste pilar" full>
+        <Field label="Objetivo desta linha" full>
           <textarea rows={2} value={form.description} onChange={(e) => set({ description: e.target.value })} placeholder="O que esse tipo de conteúdo gera no seu público?" />
         </Field>
-        <Field label="Exemplos de conteúdo" full>
-          <textarea rows={3} value={form.examples} onChange={(e) => set({ examples: e.target.value })} placeholder="Temas e formatos que se encaixam aqui" />
+        <Field label="Temas" full hint="Um tema por linha. Cada tema vira ideia com um clique.">
+          <textarea rows={6} value={(form.topics || []).join('\n')} onChange={(e) => set({ topics: e.target.value.split('\n') })} placeholder={'Como começou minha história\nO que a experiência me ensinou\n…'} />
+        </Field>
+        <Field label="Formatos e exemplos (opcional)" full>
+          <textarea rows={2} value={form.examples} onChange={(e) => set({ examples: e.target.value })} placeholder="Formatos que combinam com essa linha" />
         </Field>
       </div>
     </Modal>
+  )
+}
+
+/** Temas da linha editorial: cada um vira uma ideia no banco com um clique. */
+function TopicList({ pillar }: { pillar: Pillar }) {
+  const ideas = useCollection<Idea>('ideas')
+  const has = (t: string) => ideas.items.some((i) => i.title.trim().toLowerCase() === t.trim().toLowerCase())
+  return (
+    <ul className="topics" onClick={(e) => e.stopPropagation()}>
+      {pillar.topics!.map((t) => (
+        <li key={t}>
+          <span>{t}</span>
+          {has(t) ? (
+            <span className="muted small">no banco ✓</span>
+          ) : (
+            <button
+              className="link-inline small"
+              onClick={async () => {
+                await ideas.add({ title: t, description: '', links: [], pillarId: pillar.id, tags: '', status: 'nova', favorite: false })
+                toast('Tema enviado para o banco de ideias ✓')
+              }}
+            >
+              + ideia
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
   )
 }

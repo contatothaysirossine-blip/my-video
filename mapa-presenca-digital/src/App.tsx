@@ -14,6 +14,10 @@ import Copys from './pages/Copys'
 import Ideas from './pages/Ideas'
 import Appearance, { useAppearance } from './pages/Appearance'
 import Metrics from './pages/Metrics'
+import Strategy from './pages/Strategy'
+import Stories from './pages/Stories'
+import Instagram from './pages/Instagram'
+import Execution from './pages/Execution'
 import { useCollection } from './lib/data'
 import type { Idea, Post, Reminder, Script } from './lib/types'
 import { todayISO } from './lib/utils'
@@ -30,6 +34,10 @@ export type Tab =
   | 'copys'
   | 'ideias'
   | 'metricas'
+  | 'estrategia'
+  | 'stories'
+  | 'instagram'
+  | 'execucao'
   | 'personalizar'
 
 type NavDef = { id: Tab; label: string; icon: string }
@@ -44,17 +52,26 @@ const GROUPS: { title: string; items: NavDef[] }[] = [
   {
     title: 'Estratégia',
     items: [
+      { id: 'estrategia', label: 'Estratégia de marca', icon: 'star' },
       { id: 'linha-editorial', label: 'Linha editorial', icon: 'compass' },
-      { id: 'metricas', label: 'Números', icon: 'chart' },
+      { id: 'instagram', label: 'Instagram', icon: 'user' },
     ],
   },
   {
     title: 'Produção',
     items: [
       { id: 'planejamento', label: 'Planejamento', icon: 'calendar' },
-      { id: 'ideias', label: 'Banco de ideias', icon: 'bulb' },
-      { id: 'roteiros', label: 'Roteiros', icon: 'film' },
       { id: 'copys', label: 'Copys', icon: 'pen' },
+      { id: 'stories', label: 'Plano de stories', icon: 'chat' },
+      { id: 'roteiros', label: 'Roteiros', icon: 'film' },
+      { id: 'ideias', label: 'Banco de ideias', icon: 'bulb' },
+    ],
+  },
+  {
+    title: 'Acompanhamento',
+    items: [
+      { id: 'execucao', label: 'Plano de execução', icon: 'check' },
+      { id: 'metricas', label: 'Números', icon: 'chart' },
     ],
   },
   {
@@ -190,7 +207,7 @@ function Shell({ user }: { user: User }) {
           </div>
         </div>
         <div className="nav-scroll">
-          {GROUPS.map((g) => (
+          {GROUPS.filter((g) => g.items.some((t) => t.id !== 'personalizar')).map((g) => (
             <div key={g.title} className="nav-group">
               <p className="nav-title">{g.title}</p>
               <ul className="nav">
@@ -266,13 +283,17 @@ function Shell({ user }: { user: User }) {
         ) : (
           <div className="view" key={tab}>
             {tab === 'painel' && <Dashboard go={go} />}
-            {tab === 'linha-editorial' && <Editorial />}
+            {tab === 'linha-editorial' && <Editorial go={go} />}
             {tab === 'planejamento' && <Planner />}
             {tab === 'lembretes' && <Reminders />}
             {tab === 'roteiros' && <Scripts />}
             {tab === 'copys' && <Copys />}
             {tab === 'ideias' && <Ideas />}
             {tab === 'metricas' && <Metrics />}
+            {tab === 'estrategia' && <Strategy />}
+            {tab === 'stories' && <Stories />}
+            {tab === 'instagram' && <Instagram />}
+            {tab === 'execucao' && <Execution />}
             {tab === 'personalizar' && <Appearance />}
           </div>
         )}

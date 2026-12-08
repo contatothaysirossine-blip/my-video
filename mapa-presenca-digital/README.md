@@ -8,15 +8,19 @@ Um presente da **Unique** para as clientes: um painel bonito e simples para plan
 
 | Aba | O que a cliente faz ali |
 | --- | --- |
-| **Painel** | Vê a **capa**, um **resumo da semana em frases** (o que foi publicado, o que atrasou, roteiros prontos, pilar abaixo do ideal), o **relógio do dia**, **atalhos**, os números do mês, a semana, os lembretes e o equilíbrio dos pilares. Em **Personalizar home** ela liga, desliga e reordena cada bloco. |
-| **Números** | Anota os números do Instagram uma vez por mês e vê a evolução, o gráfico de seguidores e o **funil do conteúdo** (alcance → visitas → seguidores → direct, com a maior queda destacada). |
-| **Linha editorial** | Preenche o posicionamento, os pilares (com cor e % ideal) e o ritmo da semana. Tudo salva sozinho. |
-| **Planejamento** | Usa o calendário do mês (arrasta para mudar a data), o quadro por etapas (Ideia → Publicado), a **prévia do feed** do Instagram (com a capa de cada post) e a lista, com filtros de semana e atrasados. |
-| **Lembretes** | Vê os lembretes atrasados, de hoje e dos próximos dias, com botão para o **Google Agenda**, que avisa no celular. |
+| **Painel** | Vê a capa, o relógio, o **foco de hoje** (a bandeira da marca, o ritual de stories do dia e as próximas tarefas do plano), o resumo da semana, os números do mês, os lembretes e o equilíbrio dos pilares. Em **Personalizar home** ela liga, desliga e reordena cada bloco. |
+| **Estratégia de marca** | Recebe a estratégia da mentoria em 7 partes, com o progresso de cada uma: **Posicionamento** (território, bandeira, essência, declaração, transição "de → para", objetivos e datas), **Arquétipos** (escolha entre os 12, com a % de cada um na comunicação), **Raiz do problema**, **Persona**, **Arquitetura das marcas**, **Identidade visual** (paleta com proporção, que pode ser aplicada no próprio app, tipografia, fotografia e referências em imagem) e **Comunicação verbal** (tom de voz, vocabulário, frases de reforço com botão de copiar e o que evitar). Tem botão para imprimir ou salvar em PDF. |
+| **Linha editorial** | Cria as linhas editoriais (pilares) com objetivo, % ideal e **temas**. Cada tema vira ideia no banco com um clique. Define também o ritmo da semana. |
+| **Instagram** | Vê uma prévia do perfil, escreve opções de **bio** (com contador de 150 caracteres e a marcação "em uso"), planeja os **destaques** (conceito, arquétipo, capa e checklist de conteúdos) e anota as publicações fixadas e o cronograma de mudanças no perfil. |
+| **Planejamento** | Usa o calendário do mês, com o **objetivo do mês** em cima (arrasta o post para mudar a data), o quadro por etapas, a prévia do feed e a lista. Cada conteúdo tem a sua **intenção**. |
+| **Copys** | Separadas por formato: **Carrossel** (o texto de cada card, da capa ao final, e a legenda), **Stories** (a sequência de telas, com o recurso de cada uma), **Estático** (a frase da arte e a legenda) e **Legenda**. Tem modelos prontos para cada formato e o botão **Copiar tudo**. |
+| **Plano de stories** | Anota as ações que constroem a percepção da marca e os **rituais da semana**, e marca o ritual de cada dia como feito. |
 | **Roteiros** | Escreve gancho, desenvolvimento e CTA. Tem 5 modelos prontos. |
-| **Copys** | Usa fórmulas (AIDA, PAS, Storytelling…), contador do Instagram e botão de copiar. |
 | **Banco de ideias** | Captura ideias e links de inspiração. Uma ideia vira roteiro ou post com um clique. |
-| **Personalizar** | Edita a **capa** (foto ou gradiente, título, frase, @ e foto de perfil) e escolhe as **cores**, o fundo (claro, creme ou escuro) e a fonte dos títulos. |
+| **Plano de execução** | Organiza as fases (ex.: validação, preparação, produção, lançamento) com checklist de tarefas e o progresso geral. Pode começar com o modelo da mentoria. |
+| **Números** | Anota os números do Instagram uma vez por mês e vê a evolução, o gráfico de seguidores e o **funil do conteúdo**. |
+| **Lembretes** | Vê os lembretes atrasados, de hoje e dos próximos dias, com botão para o **Google Agenda**. |
+| **Personalizar** | Edita a **capa** e escolhe as **cores**, o fundo e a fonte dos títulos. |
 
 <p>
 <img src="docs/personalizar.png" width="49%" alt="Personalizar" />
@@ -103,4 +107,6 @@ Com o `config.js` vazio, clique em **"Criar acesso de teste"**. Os dados ficam s
 - `public/config.js`: a configuração do Firebase, editável depois do build.
 - `src/lib/store.ts`: login e dados, em `users/{uid}/items` no Firestore. Sem configuração, usa o modo demonstração.
 - `firestore.rules`: cada cliente só lê e escreve dentro de `users/{o próprio uid}`.
+- `src/lib/brand.ts`: as partes da Estratégia de marca e os campos de cada uma. Para mudar a estrutura da estratégia, basta editar essa lista.
+- `src/components/Blocks.tsx`: os campos que salvam sozinhos (texto, lista, etiquetas, "de → para" e cartões).
 - `src/lib/theme.ts`: as cores da Unique, as paletas, as fontes e o modo escuro.

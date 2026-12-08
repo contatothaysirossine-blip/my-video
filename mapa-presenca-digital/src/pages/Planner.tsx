@@ -1,5 +1,7 @@
 import { useMemo, useState, type DragEvent } from 'react'
 import { useCollection } from '../lib/data'
+import { useDoc } from '../components/Blocks'
+import { BlockInline } from './Stories'
 import { FORMATS, PLATFORMS, POST_STATUS, type Copy, type Pillar, type Post, type PostStatus, type Reminder, type Script } from '../lib/types'
 import { addDays, compressImage, fmtDate, fromISO, MONTHS, startOfWeek, toISO, todayISO } from '../lib/utils'
 import { Chip, Empty, Field, Icon, Modal, PageHead, PillarSelect, PillarTag, Segmented, Select, confirmDelete, toast } from '../components/ui'
@@ -153,6 +155,7 @@ function Calendar({
           Hoje
         </button>
       </div>
+      <MonthGoal month={toISO(month).slice(0, 7)} />
       <div className="cal-grid cal-weekdays">
         {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map((d) => (
           <div key={d}>{d}</div>
@@ -420,6 +423,10 @@ export function PostModal({ post, onClose }: { post: Partial<Post>; onClose: () 
           <Select value={form.status || 'ideia'} onChange={(v) => set({ status: v as PostStatus })} options={POST_STATUS.map((s) => ({ value: s.id, label: s.label }))} />
         </Field>
 
+        <Field label="Intenção" full hint="O que esse conteúdo constrói (ex.: autoridade, conexão, introdução da nova fase).">
+          <input value={form.intention || ''} onChange={(e) => set({ intention: e.target.value })} placeholder="Ex.: Autoridade" />
+        </Field>
+
         <Field label="Roteiro">
           <div className="inline">
             <Select value={form.scriptId || ''} onChange={(v) => set({ scriptId: v })} placeholder="Nenhum" options={scripts.items.map((s) => ({ value: s.id, label: s.title }))} />
@@ -496,5 +503,17 @@ export function PostModal({ post, onClose }: { post: Partial<Post>; onClose: () 
         {form.date && !isNew && <p className="muted small field-full">Planejado para {fromISO(form.date).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}.</p>}
       </div>
     </Modal>
+  )
+}
+
+/** Objetivo do mês, editável em cima do calendário. */
+function MonthGoal({ month }: { month: string }) {
+  const { doc, set } = useDoc('month_goals')
+  const goals = (doc?.goals as Record<string, string>) || {}
+  return (
+    <div className="month-goal">
+      <span className="month-goal-label">Objetivo do mês</span>
+      <BlockInline key={month} value={goals[month] || ''} placeholder="Ex.: consolidar a autoridade e apresentar a nova fase" onSave={(v) => set('goals', { ...goals, [month]: v })} />
+    </div>
   )
 }
