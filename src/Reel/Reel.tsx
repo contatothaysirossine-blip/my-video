@@ -14,13 +14,13 @@ import {
 import { theme, FPS } from "./theme";
 import { fontFamily, serif } from "./fonts";
 import { ArtScene } from "./Art";
+import { ListScene, OpeningTitle, QuoteScene, Wipe } from "./Scenes";
 import { fitText } from "@remotion/layout-utils";
 import type { Beat, Clip, Word } from "./types";
 
 export const END_CARD_FRAMES = Math.round(8.868 * FPS);
 
-const SRC_W = 1024;
-const SRC_H = 576;
+const SRC_H = 576; // altura de referência (a largura vem da proporção do vídeo)
 const FACE_X = 0.465; // centro do rosto no vídeo original (0–1)
 const FACE_Y = 0.3;
 
@@ -53,7 +53,7 @@ const SpeechAudio: React.FC<{ clip: Clip }> = ({ clip }) => {
         return (
           <Sequence key={i} from={s.start} durationInFrames={s.len} layout="none">
             <Audio
-              src={staticFile("longo.mp4")}
+              src={staticFile(clip.source ?? "longo.mp4")}
               startFrom={Math.round(s.from * FPS)}
               volume={(f) =>
                 interpolate(f, [0, fade, s.len - fade, s.len], [0, 1, 1, 0], clamp)
@@ -78,7 +78,7 @@ const Footage: React.FC<{
 }> = ({ clip, offset, w, h, baseScale, punch }) => {
   const segs = useMemo(() => segmentFrames(clip), [clip]);
   const frame = useCurrentFrame() + offset;
-  const vw = SRC_W * baseScale;
+  const vw = SRC_H * (clip.aspect ?? 1024 / 576) * baseScale;
   const vh = SRC_H * baseScale;
   const left = Math.min(0, Math.max(w - vw, w / 2 - FACE_X * vw));
   const top = Math.min(0, Math.max(h - vh, h * 0.36 - FACE_Y * vh));
@@ -103,7 +103,7 @@ const Footage: React.FC<{
               }}
             >
               <OffthreadVideo
-                src={staticFile("longo.mp4")}
+                src={staticFile(clip.source ?? "longo.mp4")}
                 startFrom={Math.round(s.from * FPS)}
                 muted
                 style={{ width: "100%", height: "100%" }}
@@ -311,6 +311,29 @@ const BeatView: React.FC<{ clip: Clip; beat: Beat; index: number; offset: number
     kind === 0 ? interpolate(enter, [0, 1], [1.25, 1]) : kind === 2 ? interpolate(enter, [0, 1], [0.8, 1]) : 1;
   const blur = index === 0 ? 0 : interpolate(frame, [0, 6], [14, 0], clamp);
 
+  if (beat.mode === "quote") {
+    const bubble = (
+      <div
+        style={{
+          position: "absolute",
+          right: 70,
+          bottom: 120,
+          width: 300,
+          height: 300,
+          borderRadius: "50%",
+          overflow: "hidden",
+          boxShadow: `0 0 0 8px ${theme.pink}, 0 20px 50px rgba(46,20,34,0.4)`,
+        }}
+      >
+        <Footage clip={clip} offset={offset} w={300} h={300} baseScale={(300 / SRC_H) * 1.55} punch={false} />
+      </div>
+    );
+    return (
+      <AbsoluteFill style={{ transform: `translateX(${tx}px) scale(${sc})`, filter: `blur(${blur}px)` }}>
+        <QuoteScene clip={clip} beat={beat} offset={offset} bubble={bubble} />
+      </AbsoluteFill>
+    );
+  }
   if (beat.mode === "face") {
     return (
       <AbsoluteFill style={{ transform: `translateX(${tx}px) scale(${sc})`, filter: `blur(${blur}px)` }}>
@@ -338,6 +361,8 @@ const BeatView: React.FC<{ clip: Clip; beat: Beat; index: number; offset: number
     >
       {beat.mode === "window" ? (
         <Footage clip={clip} offset={offset} w={1080} h={WIN.height} baseScale={(WIN.height / SRC_H) * 1.4} punch={false} />
+      ) : beat.mode === "list" ? (
+        <ListScene beat={beat} offset={offset} />
       ) : (
         <ArtScene art={beat.art ?? "coracao"} note={beat.note} />
       )}
@@ -385,6 +410,14 @@ const TextLayer: React.FC<{ clip: Clip }> = ({ clip }) => {
   const t = frame / fps;
   const beat = clip.beats.find((b) => t >= b.s && t < b.e) ?? clip.beats[clip.beats.length - 1];
   const isFace = beat.mode === "face";
+  if (beat.mode === "quote") return null; // a citação já é a legenda
+  if (t < 1.75 && clip.beats[0].mode === "face") {
+    return (
+      <Sequence durationInFrames={53} layout="none">
+        <OpeningTitle text={clip.hook} />
+      </Sequence>
+    );
+  }
   return (
     <>
       <Hook text={clip.hook} show={!isFace} />
@@ -405,7 +438,7 @@ export const Reel: React.FC<{ clip: Clip }> = ({ clip }) => {
           return (
             <Sequence key={i} from={from} durationInFrames={Math.max(1, to - from)}>
               <BeatView clip={clip} beat={b} index={i} offset={from} />
-              {i > 0 && <Flash />}
+              {i > 0 && (i % 4 === 2 ? <Wipe /> : <Flash />)}
             </Sequence>
           );
         })}

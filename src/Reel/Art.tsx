@@ -10,6 +10,7 @@ import {
 import { theme } from "./theme";
 import { fontFamily, serif } from "./fonts";
 import { fitText } from "@remotion/layout-utils";
+import { Bulb, Lock, Scale, Weather, Flower, House, Mirror, Hands } from "./Art2";
 
 // Ilustrações vetoriais animadas, nas cores da marca, para os trechos em "janela".
 export type ArtName =
@@ -20,7 +21,15 @@ export type ArtName =
   | "bussola" // bússola girando até achar o norte (sentido)
   | "semente" // broto crescendo
   | "caminho" // estrada que se divide
-  | "ampulheta"; // tempo passando
+  | "ampulheta" // tempo passando
+  | "lampada" // lâmpada acendendo (insight)
+  | "cadeado" // chave abrindo cadeado
+  | "balanca" // equilíbrio
+  | "tempo" // chuva que vira sol
+  | "flor" // flor desabrochando
+  | "casa" // lar / família
+  | "espelho" // olhar para si mesma
+  | "maos"; // mãos que se aproximam
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
@@ -279,6 +288,14 @@ const ARTS: Record<ArtName, React.FC> = {
   semente: Sprout,
   caminho: Path,
   ampulheta: Hourglass,
+  lampada: Bulb,
+  cadeado: Lock,
+  balanca: Scale,
+  tempo: Weather,
+  flor: Flower,
+  casa: House,
+  espelho: Mirror,
+  maos: Hands,
 };
 
 // Cena de ilustração com texto "escrito na hora" sobre ela

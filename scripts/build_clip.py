@@ -15,10 +15,16 @@ def words_in(tr, a, b):
     return out
 
 
-def build(tr, a, b):
-    ws = words_in(tr, a, b)
+def build(tr, a, b=None):
+    """a,b = um trecho; ou a = lista de trechos [[ini, fim], ...] que serão emendados."""
+    ranges = [[a, b]] if b is not None else a
+    ws, bounds = [], []
+    for ra, rb in ranges:
+        for w in words_in(tr, ra, rb):
+            ws.append(w)
+            bounds.append((ra, rb))
     segs = []
-    for w in ws:
+    for w, (a, b) in zip(ws, bounds):
         s, e = max(a, w["s"] - PRE), min(b, w["e"] + POST)
         if segs and s - segs[-1][1] < GAP:
             segs[-1][1] = max(segs[-1][1], e)
