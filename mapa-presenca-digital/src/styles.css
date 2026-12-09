@@ -1014,3 +1014,4 @@ button.focus-card:hover { border-color: var(--line-strong); transform: translate
 .manual-claude { margin: 0; display: flex; gap: 8px; align-items: flex-start; line-height: 1.5; }
 .manual-claude svg { flex: none; margin-top: 3px; color: var(--accent); }
 @media (max-width: 720px) { .manual-body { padding-left: 18px; } }
+.connect-pick { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }

@@ -31,7 +31,7 @@ export const MANUAL: Group[] = [
           'Organize o Instagram: bio, destaques e publicações fixadas.',
           'Planeje o mês no Planejamento e escreva as Copys e os Roteiros de cada conteúdo.',
           'Use o Plano de stories no dia a dia e acompanhe os Números no fim do mês.',
-          'Quer ajuda? Conecte o seu Claude ao mapa (veja “Conectar ao Claude”) e peça para ele preencher com você.',
+          'Quer ajuda? Conecte o seu Claude ou ChatGPT ao mapa (veja “Conectar ao Claude” e “Conectar ao ChatGPT”) e peça para ele preencher com você.',
         ],
         tips: [
           'Tudo salva sozinho enquanto você digita. Não existe botão “Salvar”.',
@@ -234,7 +234,7 @@ export const MANUAL: Group[] = [
         title: 'Conectar ao Claude',
         what: 'Conecte o mapa ao seu próprio Claude. Depois é só pedir na conversa: ele lê o seu mapa, preenche as abas e cria conteúdos direto aqui.',
         steps: [
-          'No mapa, abra Ajustes → Conectar ao Claude e clique em “Gerar link do conector”.',
+          'No mapa, abra Ajustes → Conectar IA e clique em “Gerar link do conector”.',
           'Clique em “Copiar”. O link aparece uma única vez. Se perder, é só gerar outro.',
           'No Claude (claude.ai ou o app do computador), abra Configurações → Conectores.',
           'Clique em “Adicionar conector personalizado”.',
@@ -245,8 +245,32 @@ export const MANUAL: Group[] = [
         ],
         tips: [
           'O que o Claude salvar aparece no mapa na hora, e você pode editar depois.',
-          'O link é pessoal: não compartilhe. Para cortar o acesso, clique em “Desconectar” em Links ativos.',
+          'O link é pessoal: não compartilhe. Para cortar o acesso, clique em “Desconectar” em Links ativos (Ajustes → Conectar IA).',
+          'O e-mail da sua conta do Claude pode ser diferente do e-mail do mapa: o que liga os dois é o link.',
           'Depois de adicionado no computador, o conector aparece também no app do Claude no celular.',
+        ],
+      },
+      {
+        id: 'chatgpt',
+        tab: 'conectar',
+        icon: 'plug',
+        title: 'Conectar ao ChatGPT',
+        what: 'O mesmo link do conector também funciona no ChatGPT. Depois é só pedir na conversa: ele lê o seu mapa e preenche as abas.',
+        steps: [
+          'No mapa, abra Ajustes → Conectar IA, clique em “Gerar link do conector” e depois em “Copiar”. Se você já gerou um link para o Claude, gere outro só para o ChatGPT: assim dá para desconectar cada um separado.',
+          'Abra o ChatGPT pelo navegador (chatgpt.com) e clique no seu nome, no canto inferior esquerdo → Configurações.',
+          'Vá em “Apps e Conectores” → “Configurações avançadas” e ative o “Modo desenvolvedor”.',
+          'Volte em “Apps e Conectores” e clique em “Criar”.',
+          'Em Nome, escreva “Mapa de Presença Digital”. Em URL, cole o link. Em Autenticação, escolha “Nenhuma”.',
+          'Marque a caixa de que você confia neste app e clique em “Criar”.',
+          'Abra uma conversa nova, clique no “+” da caixa de mensagem → “Modo desenvolvedor” (ou “Mais”) e ative o “Mapa de Presença Digital”.',
+          'Peça o que quiser, por exemplo: “Leia meu mapa e me diga o que falta preencher”. Quando ele for salvar algo, clique em “Confirmar”.',
+        ],
+        tips: [
+          'Precisa de uma conta paga do ChatGPT (Plus ou superior). O Modo desenvolvedor fica nas configurações pelo navegador.',
+          'O e-mail da sua conta do ChatGPT pode ser diferente do e-mail do mapa: o que liga os dois é o link.',
+          'Se não encontrar o Modo desenvolvedor, tente pelo endereço chatgpt.com/plugins → Adicionar → Criar app MCP.',
+          'O que o ChatGPT salvar aparece no mapa na hora. Para cortar o acesso, clique em “Desconectar” no link dele.',
         ],
       },
       {
@@ -336,7 +360,7 @@ export default function Manual({ go }: { go: (t: Tab) => void }) {
                       )}
                       {t.claude && (
                         <p className="manual-claude">
-                          <Icon name="chat" size={15} /> Peça ao Claude: {t.claude}
+                          <Icon name="chat" size={15} /> Peça ao Claude ou ChatGPT: {t.claude}
                         </p>
                       )}
                       {t.tab && (

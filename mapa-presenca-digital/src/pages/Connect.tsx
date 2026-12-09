@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import { collection, deleteDoc, doc, onSnapshot, query, serverTimestamp, setDoc, where, type Timestamp } from 'firebase/firestore'
 import { firestore, isDemo, type User } from '../lib/store'
 import { runtimeConfig } from '../lib/config'
-import { Icon, PageHead, toast } from '../components/ui'
+import { Icon, PageHead, Segmented, toast } from '../components/ui'
+
+type IA = 'claude' | 'chatgpt'
+const IA_NAME: Record<IA, string> = { claude: 'Claude', chatgpt: 'ChatGPT' }
 
 /** Endereço do servidor do conector (Cloudflare Workers). Pode ser trocado no public/config.js. */
 const CONECTOR_URL = (runtimeConfig.conectorUrl || 'https://mapa-conector.mapa-presenca-digital.workers.dev').replace(/\/$/, '')
@@ -29,6 +32,12 @@ export default function Connect({ user }: { user: User }) {
   const [links, setLinks] = useState<Link[]>([])
   const [fresh, setFresh] = useState('')
   const [busy, setBusy] = useState(false)
+  const [ia, setIa] = useState<IA>(() => (sessionStorage.getItem('mpd_conectar_ia') as IA) || 'claude')
+  const pick = (v: IA) => {
+    setIa(v)
+    setFresh('')
+    sessionStorage.setItem('mpd_conectar_ia', v)
+  }
 
   useEffect(() => {
     if (!firestore) return
@@ -46,7 +55,7 @@ export default function Connect({ user }: { user: User }) {
     try {
       const token = 'mpd_' + b64url(crypto.getRandomValues(new Uint8Array(32)))
       const hash = await sha256hex(token)
-      const nome = `Claude · ${new Date().toLocaleDateString('pt-BR')}`
+      const nome = `${IA_NAME[ia]} · ${new Date().toLocaleDateString('pt-BR')}`
       await setDoc(doc(firestore, 'conectores', hash), { uid: user.id, email: user.email.toLowerCase(), nome, criadoEm: serverTimestamp() })
       setFresh(`${CONECTOR_URL}/mcp/${token}`)
     } catch (e) {
@@ -58,7 +67,7 @@ export default function Connect({ user }: { user: User }) {
   }
 
   async function revoke(l: Link) {
-    if (!firestore || !confirm('Desconectar este link? O Claude que usa ele perde o acesso ao seu mapa.')) return
+    if (!firestore || !confirm('Desconectar este link? A IA que usa ele perde o acesso ao seu mapa.')) return
     await deleteDoc(doc(firestore, 'conectores', l.id))
     toast('Link desconectado.')
   }
@@ -71,10 +80,15 @@ export default function Connect({ user }: { user: User }) {
   return (
     <div className="page connect">
       <PageHead
-        kicker="Conectar ao Claude"
-        title="Seu Claude preenchendo o seu mapa"
-        text="Conecte o mapa ao seu próprio Claude. Depois é só pedir na conversa: ele lê sua estratégia, preenche as abas e cria conteúdos direto aqui."
+        kicker="Conectar IA"
+        title="Seu Claude ou ChatGPT preenchendo o seu mapa"
+        text="Conecte o mapa ao seu próprio Claude ou ChatGPT. Depois é só pedir na conversa: ele lê sua estratégia, preenche as abas e cria conteúdos direto aqui."
       />
+
+      <div className="connect-pick">
+        <span className="muted small">Qual IA você usa?</span>
+        <Segmented<IA> value={ia} onChange={pick} options={[{ value: 'claude', label: 'Claude' }, { value: 'chatgpt', label: 'ChatGPT' }]} />
+      </div>
 
       {isDemo ? (
         <section className="card connect-card">
@@ -97,7 +111,7 @@ export default function Connect({ user }: { user: User }) {
             </>
           ) : (
             <>
-              <p className="muted small">O link é pessoal: quem tiver ele consegue mexer no seu mapa pelo Claude. Você pode desconectar quando quiser.</p>
+              <p className="muted small">O link é pessoal: quem tiver ele consegue mexer no seu mapa pela IA. Gere um link para cada IA que você usar. Você pode desconectar quando quiser.</p>
               <button className="btn btn-primary" onClick={create} disabled={busy}>
                 <Icon name="plug" size={16} /> {busy ? 'Gerando…' : 'Gerar link do conector'}
               </button>
@@ -106,27 +120,56 @@ export default function Connect({ user }: { user: User }) {
         </section>
       )}
 
-      <section className="card connect-card">
-        <div className="section-head">
-          <h2>2. Adicione no Claude</h2>
-        </div>
-        <ol className="connect-steps">
-          <li>
-            Abra o <a href="https://claude.ai/settings/connectors" target="_blank" rel="noreferrer">Claude → Configurações → Conectores</a>.
-          </li>
-          <li>
-            Clique em <strong>Adicionar conector personalizado</strong>.
-          </li>
-          <li>
-            Em nome, escreva <strong>Mapa de Presença Digital</strong>. Em URL, cole o seu link. Clique em <strong>Adicionar</strong>.
-          </li>
-          <li>Numa conversa nova, confira se o conector está ligado (botão de ferramentas, abaixo da caixa de mensagem).</li>
-          <li>
-            Na primeira vez que o Claude usar o mapa, ele pede permissão: clique em <strong>Permitir</strong> (ou <strong>Sempre permitir</strong>).
-          </li>
-        </ol>
-        <p className="muted small">Funciona no Claude pelo navegador, no app do computador e no celular (o conector adicionado no computador aparece no celular também).</p>
-      </section>
+      {ia === 'claude' ? (
+        <section className="card connect-card">
+          <div className="section-head">
+            <h2>2. Adicione no Claude</h2>
+          </div>
+          <ol className="connect-steps">
+            <li>
+              Abra o <a href="https://claude.ai/settings/connectors" target="_blank" rel="noreferrer">Claude → Configurações → Conectores</a>.
+            </li>
+            <li>
+              Clique em <strong>Adicionar conector personalizado</strong>.
+            </li>
+            <li>
+              Em nome, escreva <strong>Mapa de Presença Digital</strong>. Em URL, cole o seu link. Clique em <strong>Adicionar</strong>.
+            </li>
+            <li>Numa conversa nova, confira se o conector está ligado (botão de ferramentas, abaixo da caixa de mensagem).</li>
+            <li>
+              Na primeira vez que o Claude usar o mapa, ele pede permissão: clique em <strong>Permitir</strong> (ou <strong>Sempre permitir</strong>).
+            </li>
+          </ol>
+          <p className="muted small">Funciona no Claude pelo navegador, no app do computador e no celular (o conector adicionado no computador aparece no celular também).</p>
+        </section>
+      ) : (
+        <section className="card connect-card">
+          <div className="section-head">
+            <h2>2. Adicione no ChatGPT</h2>
+          </div>
+          <ol className="connect-steps">
+            <li>
+              Abra o <a href="https://chatgpt.com" target="_blank" rel="noreferrer">ChatGPT pelo navegador</a> e clique no seu nome (canto inferior esquerdo) → <strong>Configurações</strong>.
+            </li>
+            <li>
+              Vá em <strong>Apps e Conectores</strong> → <strong>Configurações avançadas</strong> e ative o <strong>Modo desenvolvedor</strong>.
+            </li>
+            <li>
+              Volte em <strong>Apps e Conectores</strong> e clique em <strong>Criar</strong>.
+            </li>
+            <li>
+              Em nome, escreva <strong>Mapa de Presença Digital</strong>. Em URL, cole o seu link. Em autenticação, escolha <strong>Nenhuma</strong>. Marque que confia no app e clique em <strong>Criar</strong>.
+            </li>
+            <li>
+              Numa conversa nova, clique no <strong>+</strong> da caixa de mensagem → <strong>Modo desenvolvedor</strong> (ou <strong>Mais</strong>) e ative o <strong>Mapa de Presença Digital</strong>.
+            </li>
+            <li>
+              Quando o ChatGPT for salvar algo no mapa, ele pede confirmação: clique em <strong>Confirmar</strong>.
+            </li>
+          </ol>
+          <p className="muted small">Precisa do ChatGPT Plus ou superior. Não achou o Modo desenvolvedor? Tente em chatgpt.com/plugins → Adicionar → Criar app MCP.</p>
+        </section>
+      )}
 
       <section className="card connect-card">
         <div className="section-head">
@@ -139,7 +182,7 @@ export default function Connect({ user }: { user: User }) {
             </li>
           ))}
         </ul>
-        <p className="muted small">Tudo o que o Claude salvar aparece aqui na hora, e você pode editar normalmente depois.</p>
+        <p className="muted small">Tudo o que a IA salvar aparece aqui na hora, e você pode editar normalmente depois.</p>
       </section>
 
       {!isDemo && links.length > 0 && (

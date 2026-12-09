@@ -82,7 +82,7 @@ const GROUPS: { title: string; items: NavDef[] }[] = [
   {
     title: 'Ajustes',
     items: [
-      { id: 'conectar', label: 'Conectar ao Claude', icon: 'plug' },
+      { id: 'conectar', label: 'Conectar IA', icon: 'plug' },
       { id: 'personalizar', label: 'Personalizar', icon: 'palette' },
     ],
   },

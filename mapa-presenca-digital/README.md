@@ -129,8 +129,9 @@ A aba **Manual do mapa** (grupo Geral) traz o passo a passo de cada aba, com bus
 
 Cada cliente conecta o mapa ao **próprio Claude**, e o Claude lê e preenche as abas.
 
-- **No app:** Ajustes → **Conectar ao Claude** → *Gerar link do conector*. O link (`https://mapa-conector.mapa-presenca-digital.workers.dev/mcp/mpd_…`) aparece uma única vez.
+- **No app:** Ajustes → **Conectar IA** (Claude ou ChatGPT) → *Gerar link do conector*. O link (`https://mapa-conector.mapa-presenca-digital.workers.dev/mcp/mpd_…`) aparece uma única vez.
 - **No Claude:** Configurações → Conectores → *Adicionar conector personalizado* → colar o link.
+- **No ChatGPT (Plus ou superior):** Configurações → Apps e Conectores → Configurações avançadas → Modo desenvolvedor → Criar → colar o link, autenticação "Nenhuma".
 - **Onde roda:** no Cloudflare Workers (plano gratuito, sem cartão). O código fica em `conector/`:
   - `worker.js` é o servidor MCP.
   - `mapa.js` tem as 22 ferramentas.
