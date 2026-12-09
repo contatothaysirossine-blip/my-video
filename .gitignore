@@ -6,3 +6,6 @@ dist
 # Ignore the output video from Git but not videos you import into src/.
 out
 my-video.zip
+
+# Mídias de origem (grandes demais para o git)
+public/*.mp4
