@@ -1,0 +1,30 @@
+[
+ {"id":"Reel1-Casamento-Perfeito-Vazio","range":[81.6,154.9],
+  "hook":"Casamento *perfeito* por fora, vazio por dentro",
+  "emphasis":["VAZIO","PERFEITO","TRAGÉDIA","DESAPARECENDO","CONECTANDO","FUNCIONAIS","CASADA"],
+  "fix":{"aleve":"a leve"},
+  "beats":[
+   [0,"face"],[2.4,"window"],[6.1,"art","perguntas","Nenhuma tragédia?"],[10.5,"face"],
+   [15.3,"window"],[21.3,"face"],[24.4,"art","ampulheta","Foi desaparecendo…"],[30.5,"face"],
+   [33.5,"window"],[38.3,"art","xicara","Pagou a conta?"],[42.0,"face"],
+   [47.1,"art","aneis","“Que casamento perfeito!”"],[51.7,"face"],[54.6,"art","coracao","Um vazio"],
+   [58.1,"window"],[62.2,"face"],[66.2,"art","bussola","Por quê? Pra quê?"]]},
+ {"id":"Reel2-Sentido-Nao-E-Se-Anular","range":[221.6,303.1],
+  "hook":"Encontrar sentido *não é* se anular",
+  "emphasis":["PROMESSA","ANULAR","ANULAÇÃO","VIOLÊNCIA","DIGNIDADE","RECONSTRUIR","LIMITES","AUTOMÁTICO","SENTIDO"],
+  "fix":{"um profunda":"uma profunda"},
+  "beats":[
+   [0,"face"],[2.2,"window"],[7.8,"art","aneis","“Eu fiz uma promessa”"],[12.6,"face"],
+   [17.8,"art","coracao","Não é tolerar violência"],[25.2,"face"],[29.3,"window"],
+   [35.0,"art","semente","Reconstruir"],[40.0,"face"],[44.3,"window"],[50.9,"face"],
+   [55.7,"window"],[60.0,"face"],[65.6,"art","caminho","Continuar ou parar?"],[74.5,"face"]]},
+ {"id":"Reel3-Meu-Casamento-Importa-Por-Que","range":[422.1,494.5],
+  "hook":"Meu casamento importa *por quê?*",
+  "emphasis":["SOZINHA","RESPEITO","AMOR","MEDO","JUSTIFICATIVA","RECONSTRUÇÃO","AMBOS","IMPORTA","RESPOSTA"],
+  "fix":{},
+  "beats":[
+   [0,"face"],[3.7,"art","xicara","Meu casamento importa por quê?"],[7.3,"face"],[9.7,"window"],
+   [12.8,"face"],[17.9,"art","ampulheta","Medo de recomeçar?"],[24.0,"face"],[27.4,"window"],
+   [31.0,"art","coracao","Amor? Amizade? Respeito?"],[35.8,"face"],[39.6,"window"],[44.4,"face"],
+   [47.3,"art","semente","Reconstrução"],[52.9,"face"],[58.6,"window"],[64.4,"art","aneis","Em ambos?"]]}
+]

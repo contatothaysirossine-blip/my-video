@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import {
   AbsoluteFill,
+  Audio,
   Easing,
   interpolate,
   OffthreadVideo,
@@ -12,17 +13,21 @@ import {
 } from "remotion";
 import { theme, FPS } from "./theme";
 import { fontFamily, serif } from "./fonts";
-import type { Clip, Word } from "./types";
+import { ArtScene } from "./Art";
+import type { Beat, Clip, Word } from "./types";
 
 export const END_CARD_FRAMES = Math.round(8.868 * FPS);
 
-// Área do vídeo dentro do reel 9:16
-const FRAME_TOP = 470;
-const FRAME_H = 1130;
-// Centro horizontal do rosto no vídeo original (1024 px de largura)
-const FACE_X = 0.465;
+const SRC_W = 1024;
+const SRC_H = 576;
+const FACE_X = 0.465; // centro do rosto no vídeo original (0–1)
+const FACE_Y = 0.3;
 
-const ZOOMS = [1, 1.16, 1.06, 1.22];
+// Janela arredondada dos modos "window" e "art"
+const WIN = { top: 540, height: 780, radius: 44 };
+const BG = "#2e1422"; // berinjela escuro (bordas)
+
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 export const segmentFrames = (clip: Clip) => {
   let acc = 0;
@@ -37,72 +42,83 @@ export const segmentFrames = (clip: Clip) => {
 export const clipFrames = (clip: Clip) =>
   segmentFrames(clip).reduce((a, s) => a + s.len, 0);
 
-// ---------- Vídeo com jump cuts + punch-in ----------
-const Footage: React.FC<{ clip: Clip }> = ({ clip }) => {
+// ---------- Áudio: jump cuts sem pausas, com micro-fades ----------
+const SpeechAudio: React.FC<{ clip: Clip }> = ({ clip }) => {
   const segs = useMemo(() => segmentFrames(clip), [clip]);
-  const frame = useCurrentFrame();
   return (
-    <AbsoluteFill
-      style={{
-        top: FRAME_TOP,
-        height: FRAME_H,
-        overflow: "hidden",
-        backgroundColor: theme.plumDark,
-      }}
-    >
+    <>
       {segs.map((s, i) => {
-        const zoom = ZOOMS[i % ZOOMS.length];
-        const local = frame - s.start;
-        // leve "respiração" dentro do corte para nunca ficar parado
-        const drift = interpolate(local, [0, s.len], [0, 0.03], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        });
-        const fade = Math.min(3, Math.floor(s.len / 3));
+        const fade = Math.min(2, Math.floor(s.len / 3));
         return (
           <Sequence key={i} from={s.start} durationInFrames={s.len} layout="none">
-            <AbsoluteFill>
-              <div
-                style={{
-                  position: "absolute",
-                  height: FRAME_H,
-                  width: (FRAME_H * 1024) / 576,
-                  left: 540 - FACE_X * ((FRAME_H * 1024) / 576),
-                  top: 0,
-                  transform: `scale(${zoom + drift})`,
-                  transformOrigin: `${FACE_X * 100}% 32%`,
-                }}
-              >
-                <OffthreadVideo
-                  src={staticFile("longo.mp4")}
-                  startFrom={Math.round(s.from * FPS)}
-                  style={{ width: "100%", height: "100%" }}
-                  volume={(f) =>
-                    interpolate(f, [0, fade, s.len - fade, s.len], [0, 1, 1, 0], {
-                      extrapolateLeft: "clamp",
-                      extrapolateRight: "clamp",
-                    })
-                  }
-                />
-              </div>
-            </AbsoluteFill>
+            <Audio
+              src={staticFile("longo.mp4")}
+              startFrom={Math.round(s.from * FPS)}
+              volume={(f) =>
+                interpolate(f, [0, fade, s.len - fade, s.len], [0, 1, 1, 0], clamp)
+              }
+            />
           </Sequence>
         );
       })}
-      {/* vinheta para integrar o vídeo ao fundo */}
-      <AbsoluteFill
-        style={{
-          background: `linear-gradient(180deg, ${theme.plum} 0%, rgba(72,33,54,0) 9%, rgba(72,33,54,0) 62%, rgba(46,20,34,0.85) 100%)`,
-        }}
-      />
+    </>
+  );
+};
+
+// ---------- Imagem da Flávia, enquadrada num retângulo ----------
+// `offset` = frame do reel em que o componente começa (para alinhar os jump cuts)
+const Footage: React.FC<{
+  clip: Clip;
+  offset: number;
+  w: number;
+  h: number;
+  baseScale: number;
+  punch: boolean;
+}> = ({ clip, offset, w, h, baseScale, punch }) => {
+  const segs = useMemo(() => segmentFrames(clip), [clip]);
+  const frame = useCurrentFrame() + offset;
+  const vw = SRC_W * baseScale;
+  const vh = SRC_H * baseScale;
+  const left = Math.min(0, Math.max(w - vw, w / 2 - FACE_X * vw));
+  const top = Math.min(0, Math.max(h - vh, h * 0.36 - FACE_Y * vh));
+  return (
+    <AbsoluteFill style={{ width: w, height: h, overflow: "hidden" }}>
+      {segs.map((s, i) => {
+        if (s.start + s.len <= offset - 1) return null;
+        const local = frame - s.start;
+        const z = punch ? [1, 1.14, 1.05, 1.2][i % 4] : 1;
+        const drift = interpolate(local, [0, s.len], [0, 0.035], clamp);
+        return (
+          <Sequence key={i} from={s.start - offset} durationInFrames={s.len} layout="none">
+            <div
+              style={{
+                position: "absolute",
+                width: vw,
+                height: vh,
+                left,
+                top,
+                transform: `scale(${z + drift})`,
+                transformOrigin: `${FACE_X * 100}% ${FACE_Y * 100}%`,
+              }}
+            >
+              <OffthreadVideo
+                src={staticFile("longo.mp4")}
+                startFrom={Math.round(s.from * FPS)}
+                muted
+                style={{ width: "100%", height: "100%" }}
+              />
+            </div>
+          </Sequence>
+        );
+      })}
     </AbsoluteFill>
   );
 };
 
-// ---------- Legendas dinâmicas palavra a palavra ----------
+// ---------- Legenda: blocos curtos ----------
 type Chunk = { words: Word[]; s: number; e: number };
 
-const buildChunks = (words: Word[]): Chunk[] => {
+const buildChunks = (words: Word[], maxChars: number, maxWords: number): Chunk[] => {
   const chunks: Chunk[] = [];
   let cur: Word[] = [];
   const flush = () => {
@@ -114,46 +130,40 @@ const buildChunks = (words: Word[]): Chunk[] => {
   words.forEach((w, i) => {
     const prev = words[i - 1];
     const len = cur.map((c) => c.w.trim()).join(" ").length + w.w.trim().length;
-    if (cur.length && (len > 16 || cur.length >= 3 || (prev && w.s - prev.e > 0.35))) {
+    if (cur.length && (len > maxChars || cur.length >= maxWords || (prev && w.s - prev.e > 0.35))) {
       flush();
     }
     cur.push(w);
-    if (/[.!?,;:]$/.test(w.w.trim())) flush();
+    if (/[.!?;:]$/.test(w.w.trim())) flush();
   });
   flush();
-  // mantém cada bloco na tela até o próximo começar (sem piscar)
   return chunks.map((c, i) => ({
     ...c,
-    e: chunks[i + 1] ? Math.min(chunks[i + 1].s, c.e + 0.6) : c.e + 0.4,
+    e: chunks[i + 1] ? Math.min(chunks[i + 1].s, c.e + 0.7) : c.e + 0.5,
   }));
 };
 
-const clean = (w: string) => w.trim().replace(/[.,;:]+$/, "").toUpperCase();
-
-const Captions: React.FC<{ clip: Clip }> = ({ clip }) => {
+// Legenda dos modos com janela: frase curta, dourada, embaixo da janela
+const WindowCaption: React.FC<{ clip: Clip }> = ({ clip }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const chunks = useMemo(() => buildChunks(clip.words), [clip.words]);
-  const emph = useMemo(
-    () => new Set((clip.emphasis ?? []).map((e) => e.toUpperCase())),
-    [clip.emphasis],
-  );
+  const chunks = useMemo(() => buildChunks(clip.words, 24, 5), [clip.words]);
   const chunk = chunks.find((c) => t >= c.s - 0.05 && t < c.e);
   if (!chunk) return null;
   const enter = spring({
     frame: frame - Math.round((chunk.s - 0.05) * fps),
     fps,
-    config: { damping: 12, stiffness: 220, mass: 0.6 },
+    config: { damping: 14, stiffness: 240, mass: 0.6 },
   });
   return (
     <AbsoluteFill
       style={{
-        top: 1290,
-        height: 300,
+        top: WIN.top + WIN.height + 46,
+        height: 330,
         alignItems: "center",
-        justifyContent: "center",
-        padding: "0 60px",
+        justifyContent: "flex-start",
+        padding: "0 70px",
       }}
     >
       <div
@@ -161,39 +171,30 @@ const Captions: React.FC<{ clip: Clip }> = ({ clip }) => {
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",
-          gap: "0 34px",
-          transform: `scale(${interpolate(enter, [0, 1], [0.7, 1])}) translateY(${interpolate(enter, [0, 1], [30, 0])}px)`,
+          gap: "0 20px",
+          transform: `translateY(${interpolate(enter, [0, 1], [24, 0])}px)`,
           opacity: enter,
         }}
       >
         {chunk.words.map((w, i) => {
-          const word = clean(w.w);
-          const active = t >= w.s - 0.03 && t < (chunk.words[i + 1]?.s ?? chunk.e);
           const said = t >= w.s - 0.03;
-          const isEmph = emph.has(word.replace(/[!?"“”]/g, ""));
-          const pop = spring({
-            frame: frame - Math.round(w.s * fps),
-            fps,
-            config: { damping: 10, stiffness: 300, mass: 0.5 },
-          });
+          const pop = spring({ frame: frame - Math.round(w.s * fps), fps, config: { damping: 11, stiffness: 320 } });
           return (
             <span
               key={i}
               style={{
                 fontFamily,
                 fontWeight: 900,
-                fontSize: isEmph ? 92 : 78,
-                lineHeight: 1.12,
-                letterSpacing: -1,
-                color: active || isEmph ? theme.gold : said ? "#ffffff" : "rgba(255,255,255,0.55)",
-                WebkitTextStroke: `9px ${theme.plumDark}`,
-                paintOrder: "stroke fill",
-                textShadow: `0 8px 24px rgba(0,0,0,0.45)`,
+                fontSize: 78,
+                lineHeight: 1.15,
+                letterSpacing: -1.5,
+                color: said ? theme.pink : theme.pinkDim,
+                textShadow: "0 6px 20px rgba(0,0,0,0.6)",
                 display: "inline-block",
-                transform: active ? `scale(${interpolate(pop, [0, 1], [1, 1.12])}) rotate(${i % 2 ? 1.5 : -1.5}deg)` : "none",
+                transform: `scale(${said ? interpolate(pop, [0, 1], [0.85, 1]) : 0.85})`,
               }}
             >
-              {word}
+              {w.w.trim()}
             </span>
           );
         })}
@@ -202,32 +203,65 @@ const Captions: React.FC<{ clip: Clip }> = ({ clip }) => {
   );
 };
 
-// ---------- Título de topo (gancho) ----------
-const Hook: React.FC<{ text: string }> = ({ text }) => {
+// Palavra gigante no modo rosto (uma por vez)
+const BigWord: React.FC<{ clip: Clip }> = ({ clip }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const parts = text.split(/(\*[^*]+\*)/g).filter(Boolean);
-  const words: { t: string; gold: boolean }[] = [];
-  parts.forEach((p) => {
-    const gold = p.startsWith("*");
-    p.replace(/\*/g, "")
-      .split(" ")
-      .filter(Boolean)
-      .forEach((t) => words.push({ t, gold }));
-  });
+  const t = frame / fps;
+  const idx = clip.words.findIndex(
+    (w, i) => t >= w.s - 0.03 && t < Math.min(clip.words[i + 1]?.s ?? w.e + 0.5, w.e + 0.5),
+  );
+  if (idx < 0) return null;
+  const w = clip.words[idx];
+  const word = w.w.trim().replace(/[.,;:!?…"“”]+/g, "").toUpperCase();
+  if (!word) return null;
+  const emph = (clip.emphasis ?? []).map((e) => e.toUpperCase()).includes(word);
+  const pop = spring({ frame: frame - Math.round(w.s * fps), fps, config: { damping: 9, stiffness: 400, mass: 0.5 } });
+  const size = Math.min(emph ? 230 : 190, 880 / (Math.max(3, word.length) * 0.8));
   return (
-    <AbsoluteFill style={{ top: 95, height: 360, alignItems: "center", padding: "0 70px" }}>
+    <AbsoluteFill style={{ top: 1080, height: 340, alignItems: "center", justifyContent: "center" }}>
       <div
         style={{
           fontFamily,
-          fontWeight: 600,
-          fontSize: 26,
-          letterSpacing: 8,
-          color: theme.gold,
-          marginBottom: 22,
-          opacity: interpolate(frame, [0, 10], [0, 1], { extrapolateRight: "clamp" }),
+          fontWeight: 900,
+          fontSize: size,
+          letterSpacing: -2,
+          lineHeight: 1,
+          whiteSpace: "nowrap",
+          color: emph ? theme.pink : theme.cream,
+          WebkitTextStroke: `${Math.round(size / 16)}px ${theme.plumDark}`,
+          paintOrder: "stroke fill",
+          textShadow: "0 12px 40px rgba(0,0,0,0.55)",
+          transform: `scale(${interpolate(pop, [0, 1], [1.35, 1])})`,
+          opacity: interpolate(pop, [0, 0.4], [0, 1], clamp),
         }}
       >
+        {word}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ---------- Título (gancho) no topo dos modos com janela ----------
+const Hook: React.FC<{ text: string; show: boolean }> = ({ text, show }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const words: { t: string; gold: boolean }[] = [];
+  text
+    .split(/(\*[^*]+\*)/g)
+    .filter(Boolean)
+    .forEach((p) => {
+      const gold = p.startsWith("*");
+      p.replace(/\*/g, "")
+        .split(" ")
+        .filter(Boolean)
+        .forEach((t) => words.push({ t, gold }));
+    });
+  return (
+    <AbsoluteFill
+      style={{ top: 150, height: 360, alignItems: "center", padding: "0 70px", opacity: show ? 1 : 0 }}
+    >
+      <div style={{ fontFamily, fontWeight: 600, fontSize: 26, letterSpacing: 8, color: theme.pink, marginBottom: 22 }}>
         ☕ CHÁ PRA RESTAURAR
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 16px" }}>
@@ -240,9 +274,9 @@ const Hook: React.FC<{ text: string }> = ({ text }) => {
                 fontFamily: w.gold ? serif : fontFamily,
                 fontStyle: w.gold ? "italic" : "normal",
                 fontWeight: w.gold ? 700 : 800,
-                fontSize: w.gold ? 70 : 62,
+                fontSize: w.gold ? 72 : 62,
                 lineHeight: 1.15,
-                color: w.gold ? theme.gold : theme.cream,
+                color: w.gold ? theme.pink : theme.cream,
                 display: "inline-block",
                 opacity: s,
                 transform: `translateY(${interpolate(s, [0, 1], [40, 0])}px)`,
@@ -257,80 +291,123 @@ const Hook: React.FC<{ text: string }> = ({ text }) => {
   );
 };
 
-// ---------- Rodapé: assinatura + barra de progresso ----------
-const Footer: React.FC<{ total: number }> = ({ total }) => {
+// ---------- Uma cena com transição de entrada ----------
+const BeatView: React.FC<{ clip: Clip; beat: Beat; index: number; offset: number }> = ({
+  clip,
+  beat,
+  index,
+  offset,
+}) => {
   const frame = useCurrentFrame();
-  const p = interpolate(frame, [0, total], [0, 1], { extrapolateRight: "clamp" });
+  const { fps } = useVideoConfig();
+  const enter = index === 0 ? 1 : spring({ frame, fps, config: { damping: 16, stiffness: 170 } });
+  // alterna o tipo de transição: zoom-in, deslizar lateral, zoom-out
+  const kind = index % 3;
+  const tx = kind === 1 ? interpolate(enter, [0, 1], [index % 2 ? 1080 : -1080, 0]) : 0;
+  const sc =
+    kind === 0 ? interpolate(enter, [0, 1], [1.25, 1]) : kind === 2 ? interpolate(enter, [0, 1], [0.8, 1]) : 1;
+  const blur = index === 0 ? 0 : interpolate(frame, [0, 6], [14, 0], clamp);
+
+  if (beat.mode === "face") {
+    return (
+      <AbsoluteFill style={{ transform: `translateX(${tx}px) scale(${sc})`, filter: `blur(${blur}px)` }}>
+        <Footage clip={clip} offset={offset} w={1080} h={1920} baseScale={1920 / SRC_H} punch />
+        <AbsoluteFill
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 70%, rgba(46,20,34,0.65) 100%)",
+          }}
+        />
+      </AbsoluteFill>
+    );
+  }
   return (
-    <AbsoluteFill style={{ top: FRAME_TOP + FRAME_H + 40, alignItems: "center" }}>
-      <div style={{ fontFamily: serif, fontStyle: "italic", fontWeight: 700, fontSize: 46, color: theme.cream }}>
-        Flávia Bolzonello
-      </div>
-      <div
-        style={{
-          fontFamily,
-          fontWeight: 600,
-          fontSize: 22,
-          letterSpacing: 5,
-          color: theme.gold,
-          marginTop: 10,
-        }}
-      >
-        PSICANALISTA & TERAPEUTA INTEGRATIVA
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          top: 150,
-          left: 120,
-          right: 120,
-          height: 8,
-          borderRadius: 8,
-          background: "rgba(247,239,230,0.15)",
-          overflow: "hidden",
-        }}
-      >
-        <div style={{ width: `${p * 100}%`, height: "100%", background: theme.gold, borderRadius: 8 }} />
-      </div>
+    <AbsoluteFill
+      style={{
+        top: WIN.top,
+        height: WIN.height,
+        borderRadius: WIN.radius,
+        overflow: "hidden",
+        transform: `translateX(${tx}px) scale(${sc})`,
+        filter: `blur(${blur}px)`,
+        boxShadow: `0 0 0 3px rgba(246,196,214,0.45), 0 30px 80px rgba(0,0,0,0.6)`,
+      }}
+    >
+      {beat.mode === "window" ? (
+        <Footage clip={clip} offset={offset} w={1080} h={WIN.height} baseScale={(WIN.height / SRC_H) * 1.4} punch={false} />
+      ) : (
+        <ArtScene art={beat.art ?? "coracao"} note={beat.note} />
+      )}
     </AbsoluteFill>
+  );
+};
+
+// ---------- Flash curto entre cenas ----------
+const Flash: React.FC = () => {
+  const frame = useCurrentFrame();
+  return (
+    <AbsoluteFill
+      style={{ backgroundColor: theme.cream, opacity: interpolate(frame, [0, 1, 5], [0, 0.5, 0], clamp) }}
+    />
+  );
+};
+
+const Progress: React.FC<{ total: number }> = ({ total }) => {
+  const frame = useCurrentFrame();
+  const p = interpolate(frame, [0, total], [0, 1], clamp);
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 10, background: "rgba(247,239,230,0.12)" }}>
+      <div style={{ width: `${p * 100}%`, height: "100%", background: theme.pink }} />
+    </div>
   );
 };
 
 // ---------- Encerramento (vídeo curto) ----------
 const EndCard: React.FC = () => {
   const frame = useCurrentFrame();
-  const s = interpolate(frame, [0, 8], [1.08, 1], {
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
+  const s = interpolate(frame, [0, 10], [1.1, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   return (
     <AbsoluteFill style={{ backgroundColor: theme.plum }}>
       <AbsoluteFill style={{ transform: `scale(${s})` }}>
         <OffthreadVideo src={staticFile("encerramento.mp4")} />
       </AbsoluteFill>
-      <AbsoluteFill
-        style={{
-          backgroundColor: theme.cream,
-          opacity: interpolate(frame, [0, 6], [0.8, 0], { extrapolateRight: "clamp" }),
-        }}
-      />
+      <AbsoluteFill style={{ backgroundColor: theme.cream, opacity: interpolate(frame, [0, 7], [0.85, 0], clamp) }} />
     </AbsoluteFill>
+  );
+};
+
+const TextLayer: React.FC<{ clip: Clip }> = ({ clip }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  const beat = clip.beats.find((b) => t >= b.s && t < b.e) ?? clip.beats[clip.beats.length - 1];
+  const isFace = beat.mode === "face";
+  return (
+    <>
+      <Hook text={clip.hook} show={!isFace} />
+      {isFace ? <BigWord clip={clip} /> : <WindowCaption clip={clip} />}
+    </>
   );
 };
 
 export const Reel: React.FC<{ clip: Clip }> = ({ clip }) => {
   const total = clipFrames(clip);
   return (
-    <AbsoluteFill
-      style={{
-        background: `radial-gradient(120% 80% at 50% 0%, ${theme.plumLight} 0%, ${theme.plum} 45%, ${theme.plumDark} 100%)`,
-      }}
-    >
+    <AbsoluteFill style={{ background: `radial-gradient(110% 70% at 50% 45%, #5a2a45 0%, ${theme.plum} 45%, ${BG} 100%)` }}>
       <Sequence durationInFrames={total}>
-        <Footage clip={clip} />
-        <Hook text={clip.hook} />
-        <Captions clip={clip} />
-        <Footer total={total} />
+        <SpeechAudio clip={clip} />
+        {clip.beats.map((b, i) => {
+          const from = Math.round(b.s * FPS);
+          const to = i === clip.beats.length - 1 ? total : Math.round(b.e * FPS);
+          return (
+            <Sequence key={i} from={from} durationInFrames={Math.max(1, to - from)}>
+              <BeatView clip={clip} beat={b} index={i} offset={from} />
+              {i > 0 && <Flash />}
+            </Sequence>
+          );
+        })}
+        <TextLayer clip={clip} />
+        <Progress total={total} />
       </Sequence>
       <Sequence from={total} durationInFrames={END_CARD_FRAMES}>
         <EndCard />
