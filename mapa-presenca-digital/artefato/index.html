@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de Presença Digital</title>
+<meta name="claude:search" content="Atalho para o Mapa de Presença Digital, um app web de estratégia de marca e rotina de conteúdo para Instagram. A página abre o app, lista as abas que ele tem e mostra o passo a passo para conectar o mapa ao Claude ou ao ChatGPT. Visual preto com vermelho, como um painel de controle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: elegante e direto, um presente da mentoria.
+   IDEA: a capa de um caderno de estratégia, preto, com o mapa desenhado nela.
+   PICTURE: um mapa em SVG, com pontos ligados (estratégia → produção → acompanhamento).
+   COLOUR and TYPE: preto e vermelho do app; Fraunces nos títulos, Inter no texto.
+   LAYOUT: capa com botão de abrir; abas em grade; passo a passo do conector em duas colunas. */
+:root{color-scheme:dark;--bg:#0b0b0c;--panel:#151516;--line:#2a2a2c;--ink:#f4f1ee;--mute:#a9a4a0;--red:#e5262d}
+:root[data-theme=light]{color-scheme:light;--bg:#faf8f6;--panel:#fff;--line:#e6e1dc;--ink:#151213;--mute:#6b6460;--red:#d11f27}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:radial-gradient(120% 90% at 85% 10%,color-mix(in srgb,var(--red) 22%,transparent),transparent 60%),var(--bg);border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.brand{display:flex;align-items:center;gap:10px;color:var(--red);font-weight:600;font-size:13px;letter-spacing:.04em;margin:0 0 18px}
+.brand i{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 14px var(--red)}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5vw,52px)}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:18px}
+.lead{color:var(--mute);font-size:17px;max-width:34em;margin:16px 0 26px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 10px 28px color-mix(in srgb,var(--red) 35%,transparent)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.url{margin-top:14px;font-size:13px;color:var(--mute)}
+.fig{position:relative;aspect-ratio:5/4;min-height:260px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card h3{margin:0 0 4px;font-size:16px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.group{font-size:13px;color:var(--red);font-weight:600;margin:26px 0 10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ol{margin:10px 0 0;padding-left:20px;display:grid;gap:8px}
+.note{color:var(--mute);font-size:14px;margin-top:14px}
+footer{color:var(--mute);font-size:14px;text-align:center;border-top:1px solid var(--line)}
+@media(max-width:760px){.hero .wrap,.two{grid-template-columns:1fr}.fig{order:-1;aspect-ratio:16/10}}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:p 2.4s ease-in-out infinite}@keyframes p{50%{opacity:.35}}}
+</style>
+</head>
+<body>
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <p class="brand"><i></i>Unique · um presente da mentoria</p>
+      <h1>Mapa de Presença Digital</h1>
+      <p class="lead">Estratégia de marca, linhas editoriais, planejamento, copys, stories e métricas num lugar só. Cada cliente entra com o próprio login e pode conectar o mapa ao Claude ou ao ChatGPT.</p>
+      <div class="btns">
+        <a class="btn main" href="https://mapa-presenca-digital.web.app" target="_blank" rel="noreferrer">Abrir o mapa →</a>
+        <a class="btn" href="#conectar">Conectar uma IA</a>
+      </div>
+      <p class="url">mapa-presenca-digital.web.app</p>
+    </div>
+    <div class="fig" aria-hidden="true">
+      <svg viewBox="0 0 500 400">
+        <defs>
+          <radialGradient id="g" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#e5262d" stop-opacity=".25"/><stop offset="1" stop-color="#e5262d" stop-opacity="0"/></radialGradient>
+          <pattern id="d" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="currentColor" opacity=".18"/></pattern>
+        </defs>
+        <rect x="20" y="20" width="460" height="360" rx="28" fill="var(--panel)" stroke="var(--line)"/>
+        <rect x="20" y="20" width="460" height="360" rx="28" fill="url(#d)" style="color:var(--ink)"/>
+        <rect x="20" y="20" width="460" height="360" rx="28" fill="url(#g)"/>
+        <path d="M95 290 C150 200 170 250 220 170 S330 120 360 190 S420 250 410 110" fill="none" stroke="#e5262d" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+        <g font-family="Inter,sans-serif" font-size="14" font-weight="600" fill="var(--ink)">
+          <circle cx="95" cy="290" r="11" fill="#e5262d"/><circle cx="95" cy="290" r="22" fill="#e5262d" opacity=".25" class="pulse"/>
+          <text x="118" y="312">Estratégia</text>
+          <circle cx="220" cy="170" r="9" fill="var(--bg)" stroke="#e5262d" stroke-width="3"/>
+          <text x="180" y="146">Linhas editoriais</text>
+          <circle cx="360" cy="190" r="9" fill="var(--bg)" stroke="#e5262d" stroke-width="3"/>
+          <text x="330" y="226">Produção</text>
+          <circle cx="410" cy="110" r="11" fill="#e5262d"/>
+          <text x="330" y="80">Resultados</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>O que tem dentro</h2>
+    <div id="tabs"></div>
+  </div>
+</section>
+
+<section class="band" id="conectar" style="background:var(--panel);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <h2>Conectar ao Claude ou ao ChatGPT</h2>
+    <p class="lead" style="margin-top:0">No mapa, abra Ajustes → Conectar IA, escolha a IA e clique em “Gerar link do conector”. Copie o link (ele aparece uma vez só) e siga os passos.</p>
+    <div class="two">
+      <div class="card">
+        <h3>Claude</h3>
+        <ol>
+          <li>Claude → Configurações → Conectores.</li>
+          <li>“Adicionar conector personalizado”.</li>
+          <li>Nome: Mapa de Presença Digital. URL: o link. Adicionar.</li>
+          <li>Numa conversa nova, ligue o conector no botão de ferramentas.</li>
+          <li>Na primeira vez, clique em “Permitir”.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>ChatGPT (Plus ou superior)</h3>
+        <ol>
+          <li>chatgpt.com → seu nome → Configurações → Apps e Conectores.</li>
+          <li>Configurações avançadas → ative o Modo desenvolvedor.</li>
+          <li>“Criar”: nome Mapa de Presença Digital, URL o link, autenticação “Nenhuma”.</li>
+          <li>Numa conversa nova: “+” → Modo desenvolvedor → ative o mapa.</li>
+          <li>Quando ele for salvar algo, clique em “Confirmar”.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="note">O link é pessoal e liga a IA ao mapa de quem gerou. O e-mail da IA pode ser diferente do e-mail do mapa. Para cortar o acesso, clique em “Desconectar” em Links ativos.</p>
+  </div>
+</section>
+
+<footer class="band">O passo a passo completo de cada aba está no próprio app, em Manual do mapa.</footer>
+
+<script>
+{
+  const TABS = [
+    ['Geral', [['Painel', 'O resumo do dia: foco, semana, próximas postagens e lembretes.'], ['Lembretes', 'Avisos para postar, gravar e responder, com envio ao Google Agenda.'], ['Manual do mapa', 'Como usar cada ferramenta, com busca.']]],
+    ['Estratégia', [['Estratégia de marca', 'Posicionamento, arquétipos, raiz do problema, persona, arquitetura, identidade visual e comunicação verbal.'], ['Linha editorial', 'Os pilares, os temas de cada um e o ritmo da semana.'], ['Instagram', 'Bio, destaques, fixados e prévia do perfil.']]],
+    ['Produção', [['Planejamento', 'Calendário, etapas, prévia do feed e objetivo do mês.'], ['Copys', 'Carrosséis, stories, estáticos e legendas, com modelos.'], ['Plano de stories', 'Rituais da semana e ações que constroem autoridade.'], ['Roteiros', 'Gancho, desenvolvimento e chamada para ação.'], ['Banco de ideias', 'Ideias e links de inspiração.']]],
+    ['Acompanhamento', [['Plano de execução', 'Fases e tarefas para colocar a comunicação no ar.'], ['Números', 'As métricas do Instagram mês a mês.']]],
+    ['Ajustes', [['Conectar IA', 'O link do conector para o Claude ou o ChatGPT.'], ['Cores e capa', 'O mapa com a cara de cada cliente.']]],
+  ]
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+  document.getElementById('tabs').innerHTML = TABS.map(([g, items]) =>
+    `<p class="group">${esc(g)}</p><div class="grid">${items.map(([t, d]) => `<div class="card"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('')}</div>`
+  ).join('')
+}
+</script>
+</body>
+</html>
