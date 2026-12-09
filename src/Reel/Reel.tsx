@@ -14,6 +14,7 @@ import {
 import { theme, FPS } from "./theme";
 import { fontFamily, serif } from "./fonts";
 import { ArtScene } from "./Art";
+import { fitText } from "@remotion/layout-utils";
 import type { Beat, Clip, Word } from "./types";
 
 export const END_CARD_FRAMES = Math.round(8.868 * FPS);
@@ -217,7 +218,9 @@ const BigWord: React.FC<{ clip: Clip }> = ({ clip }) => {
   if (!word) return null;
   const emph = (clip.emphasis ?? []).map((e) => e.toUpperCase()).includes(word);
   const pop = spring({ frame: frame - Math.round(w.s * fps), fps, config: { damping: 9, stiffness: 400, mass: 0.5 } });
-  const size = Math.min(emph ? 230 : 190, 880 / (Math.max(3, word.length) * 0.8));
+  // mede a largura real da palavra: nunca passa de ~76% da tela (sobra margem para o zoom do "pop")
+  const fitted = fitText({ text: word, withinWidth: 820, fontFamily, fontWeight: "900", letterSpacing: "-2px" }).fontSize;
+  const size = Math.min(emph ? 200 : 170, fitted);
   return (
     <AbsoluteFill style={{ top: 1080, height: 340, alignItems: "center", justifyContent: "center" }}>
       <div
@@ -232,7 +235,7 @@ const BigWord: React.FC<{ clip: Clip }> = ({ clip }) => {
           WebkitTextStroke: `${Math.round(size / 16)}px ${theme.plumDark}`,
           paintOrder: "stroke fill",
           textShadow: "0 12px 40px rgba(0,0,0,0.55)",
-          transform: `scale(${interpolate(pop, [0, 1], [1.35, 1])})`,
+          transform: `scale(${Math.min(1.04, interpolate(pop, [0, 1], [0.6, 1]))})`,
           opacity: interpolate(pop, [0, 0.4], [0, 1], clamp),
         }}
       >

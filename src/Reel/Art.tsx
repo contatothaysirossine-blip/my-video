@@ -9,6 +9,7 @@ import {
 } from "remotion";
 import { theme } from "./theme";
 import { fontFamily, serif } from "./fonts";
+import { fitText } from "@remotion/layout-utils";
 
 // Ilustrações vetoriais animadas, nas cores da marca, para os trechos em "janela".
 export type ArtName =
@@ -286,6 +287,10 @@ export const ArtScene: React.FC<{ art: ArtName; note?: string }> = ({ art, note 
   const Comp = ARTS[art];
   const chars = note ? Math.floor(interpolate(frame, [8, 8 + note.length * 1.6], [0, note.length], clamp)) : 0;
   const zoom = interpolate(frame, [0, 150], [1, 1.08], clamp);
+  // texto escrito sempre em uma linha, dentro da janela com margem
+  const noteSize = note
+    ? Math.min(74, fitText({ text: note, withinWidth: 880, fontFamily: serif, fontWeight: "700", fontStyle: "italic" } as Parameters<typeof fitText>[0]).fontSize)
+    : 74;
   return (
     <AbsoluteFill
       style={{
@@ -305,7 +310,8 @@ export const ArtScene: React.FC<{ art: ArtName; note?: string }> = ({ art, note 
             fontFamily: serif,
             fontStyle: "italic",
             fontWeight: 700,
-            fontSize: 74,
+            fontSize: noteSize,
+            whiteSpace: "nowrap",
             color: theme.plum,
             textAlign: "center",
             width: "100%",
