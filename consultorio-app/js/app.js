@@ -100,7 +100,7 @@ function numeroWhats(tel) {
 }
 function abrirWhats(tel, texto) {
   const n = numeroWhats(tel);
-  window.open(`https://wa.me/${n}?text=${encodeURIComponent(texto)}`, "_blank");
+  abrirLink(`https://wa.me/${n}?text=${encodeURIComponent(texto)}`);
 }
 function preencher(texto, pac, extras = {}) {
   const cfg = estado.config;
@@ -135,8 +135,33 @@ function fecharModal() {
   document.body.classList.remove("modal-aberto");
   rascunhoForm = null;
 }
+// Confirmação dentro do próprio app (funciona mesmo onde o confirm() do navegador é bloqueado)
 function confirmar(msg) {
-  return window.confirm(msg);
+  return new Promise((resolve) => {
+    const el = document.createElement("div");
+    el.className = "confirmar";
+    el.innerHTML = `<div class="modal-fundo"></div><div class="confirmar-caixa" role="alertdialog" aria-modal="true">
+      <p>${esc(msg)}</p><div class="acoes acoes-fim">
+      <button class="btn btn-sec" data-r="0">Cancelar</button><button class="btn btn-perigo-cheio" data-r="1">Confirmar</button></div></div>`;
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-r]");
+      if (!b && !e.target.classList.contains("modal-fundo")) return;
+      e.stopPropagation();
+      el.remove();
+      resolve(b?.dataset.r === "1");
+    });
+    document.body.appendChild(el);
+    el.querySelector('[data-r="1"]').focus();
+  });
+}
+function abrirLink(url) {
+  const a = document.createElement("a");
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 }
 
 // ======================= Inicialização =======================
@@ -704,6 +729,7 @@ function imprimirResposta(id) {
   const r = estado.respostas.find((x) => x.id === id);
   const p = paciente(r.pacienteId);
   const w = window.open("", "_blank");
+  if (!w) return toast("Não foi possível abrir a impressão neste navegador");
   w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(r.formTitulo)} – ${esc(p?.nome || r.nome || "")}</title>
     <style>body{font-family:Georgia,serif;max-width:720px;margin:32px auto;padding:0 16px;color:#222;line-height:1.5}
     h1{font-size:22px;margin:0}.sub{color:#666;margin:4px 0 24px}dt{font-weight:bold;margin-top:14px}dd{margin:4px 0 0}
@@ -832,7 +858,7 @@ const ACOES = {
   "aba-paciente": (el) => modalPaciente(el.dataset.id, el.dataset.aba),
   "salvar-paciente": (el) => salvarPaciente(el.dataset.id || null),
   "excluir-paciente": async (el) => {
-    if (!confirmar("Excluir este paciente? As respostas e prescrições dele continuarão salvas.")) return;
+    if (!(await confirmar("Excluir este paciente? As respostas e prescrições dele continuarão salvas."))) return;
     await db.remover("pacientes", el.dataset.id);
     fecharModal();
     toast("Paciente excluído");
@@ -853,7 +879,7 @@ const ACOES = {
     modalPaciente(el.dataset.pac, "historico");
   },
   "excluir-presc": async (el) => {
-    if (!confirmar("Excluir esta prescrição?")) return;
+    if (!(await confirmar("Excluir esta prescrição?"))) return;
     await db.remover("prescricoes", el.dataset.id);
     modalPaciente(el.dataset.pac, "historico");
   },
@@ -865,7 +891,7 @@ const ACOES = {
     toast("Observações salvas ✔");
   },
   "excluir-resposta": async (el) => {
-    if (!confirmar("Excluir esta resposta definitivamente?")) return;
+    if (!(await confirmar("Excluir esta resposta definitivamente?"))) return;
     await db.remover("respostas", el.dataset.id);
     fecharModal();
   },
@@ -903,7 +929,7 @@ const ACOES = {
     toast("Formulário duplicado ✔");
   },
   "excluir-form": async (el) => {
-    if (!confirmar("Excluir este formulário? As respostas já recebidas continuam salvas.")) return;
+    if (!(await confirmar("Excluir este formulário? As respostas já recebidas continuam salvas."))) return;
     await db.remover("formularios", el.dataset.id);
   },
   "fb-add": (el) => {
@@ -945,7 +971,7 @@ const ACOES = {
   "editar-msg": (el) => modalMensagem(el.dataset.id),
   "copiar-msg": (el) => copiar(estado.mensagens.find((m) => m.id === el.dataset.id).texto),
   "excluir-msg": async (el) => {
-    if (!confirmar("Excluir esta mensagem?")) return;
+    if (!(await confirmar("Excluir esta mensagem?"))) return;
     await db.remover("mensagens", el.dataset.id);
   },
   "inserir-var": (el) => {
@@ -1091,7 +1117,7 @@ document.addEventListener("change", async (e) => {
   if (t.id === "filtro-form") { estado.filtroResp.form = t.value; render(); }
   if (t.id === "so-novas") { estado.filtroResp.soNovas = t.checked; render(); }
   if (t.id === "importar" && t.files[0]) {
-    if (!confirmar("Restaurar este backup? Os itens com o mesmo código serão substituídos.")) return;
+    if (!(await confirmar("Restaurar este backup? Os itens com o mesmo código serão substituídos."))) return;
     try {
       const dados = JSON.parse(await t.files[0].text());
       await db.importarTudo(dados);
