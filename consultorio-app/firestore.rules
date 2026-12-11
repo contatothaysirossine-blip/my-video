@@ -1,0 +1,63 @@
+rules_version = '2';
+
+// Regras de segurança do banco de dados.
+// IMPORTANTE: troque o e-mail abaixo pelo e-mail de login da médica
+// (o mesmo cadastrado em Authentication). Para mais de um, separe por vírgula.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function ehMedica() {
+      return request.auth != null
+        && request.auth.token.email in ['EMAIL_DA_MEDICA@exemplo.com'];
+    }
+
+    // A médica pode tudo
+    match /{documento=**} {
+      allow read, write: if ehMedica();
+    }
+
+    // ---- Acesso público (paciente, sem login) ----
+
+    // Configurações públicas (nome, orientações, WhatsApp)
+    match /config/publico {
+      allow get: if true;
+    }
+
+    // Ler UM formulário pelo código, se estiver ativo (não permite listar)
+    match /formularios/{formId} {
+      allow get: if resource.data.ativo == true;
+    }
+
+    // Ler UM link individual pelo código; marcar como usado uma única vez
+    match /links/{token} {
+      allow get: if true;
+      allow update: if resource.data.usado == false
+        && request.resource.data.usado == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usado', 'usadoEm']);
+    }
+
+    // Paciente só pode CRIAR uma resposta — nunca ler, editar ou listar
+    match /respostas/{id} {
+      allow create: if request.resource.data.keys().hasOnly([
+            'formId', 'formTitulo', 'linkId', 'pacienteId', 'nome', 'telefone',
+            'campos', 'valores', 'criadoEm', 'lida'])
+        && request.resource.data.lida == false
+        && request.resource.data.formId is string
+        && get(/databases/$(database)/documents/formularios/$(request.resource.data.formId)).data.ativo == true
+        && request.resource.data.nome is string && request.resource.data.nome.size() < 200
+        && request.resource.data.telefone is string && request.resource.data.telefone.size() < 40
+        && request.resource.data.campos is list && request.resource.data.campos.size() <= 200
+        && request.resource.data.valores is map
+        && (
+          (request.resource.data.linkId == null && request.resource.data.pacienteId == null)
+          || (
+            request.resource.data.linkId is string
+            && get(/databases/$(database)/documents/links/$(request.resource.data.linkId)).data.usado == false
+            && get(/databases/$(database)/documents/links/$(request.resource.data.linkId)).data.pacienteId == request.resource.data.pacienteId
+            && get(/databases/$(database)/documents/links/$(request.resource.data.linkId)).data.formId == request.resource.data.formId
+          )
+        );
+    }
+  }
+}

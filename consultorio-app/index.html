@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Consultório</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="faixa-demo" class="faixa-demo" hidden>
+    Modo demonstração — os dados ficam salvos só neste navegador. Configure o Firebase para usar de verdade.
+  </div>
+
+  <div id="tela-carregando" class="tela-centro"><p>Carregando…</p></div>
+
+  <div id="tela-login" class="tela-centro" hidden>
+    <form id="form-login" class="caixa-login">
+      <h1>Consultório</h1>
+      <p class="nota">Acesso restrito</p>
+      <label class="rotulo">E-mail<input id="login-email" type="email" autocomplete="username" required></label>
+      <label class="rotulo">Senha<input id="login-senha" type="password" autocomplete="current-password" required></label>
+      <button class="btn btn-largo" type="submit">Entrar</button>
+      <a href="#" id="esqueci" class="link">Esqueci minha senha</a>
+      <p id="login-erro" class="erro"></p>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <aside class="lateral">
+      <div class="marca">Consultório<small id="usuario-email"></small></div>
+      <nav>
+        <button class="nav-item" data-acao="nav" data-view="inicio">🏠 Início</button>
+        <button class="nav-item" data-acao="nav" data-view="kanban">🗂️ Kanban</button>
+        <button class="nav-item" data-acao="nav" data-view="pacientes">👤 Pacientes</button>
+        <button class="nav-item" data-acao="nav" data-view="formularios">📝 Formulários</button>
+        <button class="nav-item" data-acao="nav" data-view="respostas">📥 Respostas <span id="badge-respostas" class="badge" hidden>0</span></button>
+        <button class="nav-item" data-acao="nav" data-view="mensagens">💬 Mensagens</button>
+        <button class="nav-item" data-acao="nav" data-view="orientacoes">💊 Orientações</button>
+        <button class="nav-item" data-acao="nav" data-view="config">⚙️ Configurações</button>
+      </nav>
+    </aside>
+    <main class="principal">
+      <header class="topo">
+        <button class="menu-btn" data-acao="abrir-menu" aria-label="Menu">☰</button>
+        <h1 id="titulo-view">Início</h1>
+      </header>
+      <div id="conteudo"></div>
+    </main>
+  </div>
+
+  <div id="modal" hidden></div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
