@@ -6,3 +6,8 @@ dist
 # Ignore the output video from Git but not videos you import into src/.
 out
 my-video.zip
+
+# Gerador de legendas e filtros
+.venv
+luts
+public/projetos

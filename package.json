@@ -42,7 +42,11 @@
     "dev": "remotion studio",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc"
+    "lint": "eslint src && tsc",
+    "legendar": "node scripts/editor.mjs legendar",
+    "filtrar": "node scripts/editor.mjs filtrar",
+    "filtros": "node scripts/editor.mjs filtros",
+    "luts": "node scripts/editor.mjs luts"
   },
   "allowScripts": {
     "esbuild": false
